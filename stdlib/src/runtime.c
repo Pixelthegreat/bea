@@ -5,7 +5,9 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdarg.h>
 #include <string.h>
+#include <signal.h>
 #include <bea/runtime.h>
 
 extern Object *__main__main();
@@ -77,12 +79,8 @@ extern Object *__std__incref(Object *object) {
 
 	if (!object) return NULL;
 
-	Object *orig = object;
-
-	object = object->root;
-	object->refcnt++;
-
-	return orig;
+	object->root->refcnt++;
+	return object;
 }
 
 extern void __std__decref(Object *object) {
@@ -92,8 +90,9 @@ extern void __std__decref(Object *object) {
 	object = object->root;
 	object->refcnt--;
 
-	if (object->refcnt <= 0)
-		__std__destroy(object);
+	if (object->refcnt > 0)
+		return;
+	__std__destroy(object);
 }
 
 extern Object *__std__decinc(Object *old, Object *new) {
@@ -106,6 +105,8 @@ extern Object *__std__decinc(Object *old, Object *new) {
 }
 
 extern void __std__decrefSafe(Object *object) {
+
+	if (!object) return;
 
 	object = object->root;
 	object->refcnt--;
@@ -163,15 +164,92 @@ extern void __std__deleteAny(Any *value) {
 	__std__delete((Object *)value->value);
 }
 
-/* print message (std::runtime::println) */
+/* panic */
+#define MAX_DEPTH 256
+
+static struct {
+	const char *name;
+	void *address;
+} callees[MAX_DEPTH];
+static size_t callee_count = 0;
+
+extern void __std__panic(const char *fmt, ...) {
+
+	fputs("\e[31;1mBea panic!\e[0m ", stderr);
+
+	va_list args;
+	va_start(args, fmt);
+	vfprintf(stderr, fmt, args);
+	va_end(args);
+
+	fputc('\n', stderr);
+
+	/* print stack trace */
+	if (!callee_count)
+		exit(255);
+
+	fprintf(stderr, "\n\e[90mTraceback (most recent call first):\n");
+
+	for (size_t i = callee_count; i; i--)
+		fprintf(
+			stderr,
+			"  %p - %s(...)\n",
+			callees[i-1].address,
+			callees[i-1].name
+		);
+	fputs("\e[39m\n", stderr);
+	exit(255);
+}
+
+/* push callee information */
+extern void __std__pushCallee(const char *name, void *address) {
+
+	if (callee_count >= MAX_DEPTH)
+		__std__panic("Max call stack depth reached (%d)", MAX_DEPTH);
+
+	size_t i = callee_count++;
+
+	callees[i].name = name;
+	callees[i].address = address;
+}
+
+/* pop callee information */
+extern void __std__popCallee(void) {
+
+	if (!callee_count)
+		return;
+	callee_count--;
+}
+
+/* print value (std::runtime::println) */
 extern Object *std__runtime__println____0(Object *object) {
 
-	String *message = (String *)object->root;
+	String *value = (String *)object->root;
 
-	printf("%s\n", message->pointer);
+	printf("%s\n", (const char *)value->pointer);
 
 	__std__delete(object);
 	return NULL;
+}
+extern Object *std__runtime__println____1(Int value) {
+
+	printf("%lld\n", (long long)value);
+	return NULL;
+}
+
+/* panic (std::runtime::panic) */
+extern Object *std__runtime__panic____0(Object *object) {
+
+	String *message = (String *)object->root;
+
+	__std__panic((const char *)message->pointer);
+	return NULL;
+}
+
+/* segmentation fault */
+static void sigh_segv(int _) {
+
+	__std__panic("Segmentation fault");
 }
 
 /* main */
@@ -184,6 +262,8 @@ extern uint64_t __std__main(void (*proc_main)(void)) {
 }
 
 int main() {
+
+	signal(SIGSEGV, sigh_segv);
 
 	return (int)____beainit();
 }

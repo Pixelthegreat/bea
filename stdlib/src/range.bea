@@ -59,7 +59,7 @@ pub class Range {
 		}
 	}
 	impl Iterator<Int> {
-		func isAtEnd() -> Boolean => this.position < this.end
+		func isAtEnd() -> Boolean => this.position >= this.end
 		func next() -> Int {
 			let value = this.position
 			this.position += this.step

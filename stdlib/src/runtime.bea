@@ -6,14 +6,38 @@
 module main
 
 /*
- * @brief Print string message
+ * @brief Print string value
  *
  * @desc This function is intended to be used either\
  * for standard library testing or bypassing the I/O\
  * subsystem in general.
  *
- * @param message String The message to print
+ * @param value String The value to print
  *
  * @returns None
  */
-pub func println(message: String) #hollow
+pub func println(value: String) #hollow
+
+/*
+ * @brief Print string value
+ *
+ * @desc This function is intended to be used either\
+ * for standard library testing or bypassing the I/O\
+ * subsystem in general.
+ *
+ * @param value Int The value to print
+ *
+ * @returns None
+ */
+pub func println(value: Int) #hollow
+
+/*
+ * @brief Panic
+ *
+ * @desc This function should only be used in the\
+ * following cases:\
+ * - Debugging\
+ * - Out of bounds exceptions\
+ * - It is the only path out
+ */
+pub func panic(message: String) #hollow

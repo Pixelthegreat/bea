@@ -136,4 +136,8 @@ extern Any *__std__decincAny(Any *result, Any *old, Any *new);
 extern void __std__decrefSafeAny(Any *value);
 extern void __std__deleteAny(Any *value);
 
+extern void __std__panic(const char *fmt, ...);
+extern void __std__pushCallee(const char *name, void *address);
+extern void __std__popCallee(void);
+
 #endif /* BEA_RUNTIME_H */

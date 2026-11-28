@@ -67,21 +67,22 @@ namespace bea {
 			if (statement->m_atom.flagExpression) {
 
 				Type *type = statement->m_atom.type->type;
-				if (!isLast) {
+				if (!isLast || !node.m_atom.flagExpression) {
 
 					if (type->base == BaseType::Object)
 						deleteRef = true;
 					else if (type->base == BaseType::Any)
 						deleteAnyRef = true;
 				}
-				else {
+				else if (!node.m_atom.flagExpression) {
+
 					keepRef = true;
 					lastType = type;
 				}
 			}
 			if (deleteRef) scopeStream() << "$__std__delete(";
 			if (deleteAnyRef) scopeStream() << "$__std__deleteAny(";
-			if (keepRef) scopeStream() << "var %__keep = ";
+			if (keepRef) scopeStream() << "var %__keep = ptr ";
 
 			BEA_OK(None, visit(*statement));
 
@@ -95,7 +96,7 @@ namespace bea {
 		if (keepRef && lastType->base == BaseType::Object)
 			scopeStream() << "$__std__incref(%__keep)ptr\n";
 
-		if (!lastIsReturn)
+		if (!lastIsReturn && !noPushBlockScope)
 			writeScopeEnd(m_rcScope.size()-1);
 
 		if (keepRef && lastType->base == BaseType::Object)
@@ -187,7 +188,65 @@ namespace bea {
 		else
 			scopeStream() << '$';
 
-		scopeStream() << node.m_name;
+		scopeStream() << SerialName(node.m_name);
+		return Result<None>();
+	}
+
+	/* Visit unary operation */
+	Result<None> Compiler::visitUnaryOperation(UnaryOperationNode& node) {
+
+		Type *type = node.m_node->m_atom.type->type;
+
+		if (node.m_operation == "++" ||
+		    node.m_operation == "--") {
+
+			/* i++, i-- */
+			if (node.m_postfix) {
+
+				std::size_t iota = m_iota++;
+
+				scopeStream() <<
+					"{\nvar %__inc" << iota <<
+					" = " << baseType(type->base) <<
+					" ";
+				BEA_OK(None, visit(*node.m_node));
+				scopeStream() << '\n';
+
+				BEA_OK(None, visit(*node.m_node));
+				scopeStream() <<
+					" = %__inc" << iota << " " <<
+					node.m_operation[0] << " 1" <<
+					baseType(type->base) << "\n%__inc" <<
+					iota << "\n}";
+			}
+
+			/* ++i, --i */
+			else {
+				scopeStream() << '(';
+				BEA_OK(None, visit(*node.m_node));
+				scopeStream() << " = (";
+				BEA_OK(None, visit(*node.m_node));
+				scopeStream() <<
+					" " << node.m_operation[0] << " 1"
+					<< baseType(type->base) << "))";
+			}
+			return Result<None>();
+		}
+
+		/* Regular operations */
+		scopeStream() << '(';
+
+		if (node.m_operation == "not")
+			scopeStream() << '!';
+		else if (node.m_operation == "-")
+			scopeStream() << '-';
+		else if (node.m_operation == "~")
+			scopeStream() << '~';
+		scopeStream() << '(';
+
+		BEA_OK(None, visit(*node.m_node));
+		scopeStream() << "))";
+
 		return Result<None>();
 	}
 
@@ -561,10 +620,115 @@ namespace bea {
 		return Result<None>();
 	}
 
+	/* Visit "if" statement */
+	Result<None> Compiler::visitIfStatement(IfStatementNode& node) {
+
+		std::size_t i = 0;
+		for (auto& pair: node.m_conditionalClauseNodes) {
+
+			if (i++) scopeStream() << "else ";
+
+			scopeStream() << "if (";
+			BEA_OK(None, visit(*pair[0]));
+			scopeStream() << ") ";
+
+			/* Body */
+			bool deleteRef = false;
+			if (pair[1]->m_atom.flagExpression) {
+
+				deleteRef = true;
+
+				Type *type = pair[1]->m_atom.type->type;
+				if (type->base == BaseType::Any)
+					scopeStream() << "$__std__deleteAny(";
+				else if (type->base == BaseType::Object)
+					scopeStream() << "$__std__delete(";
+				else
+					deleteRef = false;
+			}
+			BEA_OK(None, visit(*pair[1]));
+			if (deleteRef) scopeStream() << ")";
+		}
+
+		/* Else clause */
+		if (node.m_elseClauseNode) {
+
+			if (i++) scopeStream() << "else ";
+
+			bool deleteRef = false;
+			if (node.m_elseClauseNode->m_atom.flagExpression) {
+
+				deleteRef = true;
+
+				Type *type = node.m_elseClauseNode->m_atom.type->type;
+				if (type->base == BaseType::Any)
+					scopeStream() << "$__std__deleteAny(";
+				else if (type->base == BaseType::Object)
+					scopeStream() << "$__std__delete(";
+				else
+					deleteRef = false;
+			}
+			BEA_OK(None, visit(*node.m_elseClauseNode));
+			if (deleteRef) scopeStream() << ")";
+		}
+		return Result<None>();
+	}
+
+	/* Visit "while" statement */
+	Result<None> Compiler::visitWhileStatement(WhileStatementNode& node) {
+
+		std::size_t loopLevel = m_loopLevel;
+		m_loopLevel = m_rcScope.size()-1;
+
+		std::size_t iota = m_iota++;
+
+		scopeStream() << "for (var %__i" << iota << " = u64 0u64; ";
+		BEA_OK(None, visit(*node.m_conditionNode));
+		scopeStream() <<
+			"; %__i" << iota << " = (%__i"
+			<< iota << " + 1u64)) ";
+
+		bool deleteRef = false;
+		if (node.m_bodyNode->m_atom.flagExpression) {
+
+			deleteRef = true;
+
+			Type *type = node.m_bodyNode->m_atom.type->type;
+			if (type->base == BaseType::Any)
+				scopeStream() << "$__std__deleteAny(";
+			else if (type->base == BaseType::Object)
+				scopeStream() << "$__std__delete(";
+			else
+				deleteRef = false;
+		}
+		BEA_OK(None, visit(*node.m_bodyNode));
+		if (deleteRef) scopeStream() << ")";
+
+		m_loopLevel = loopLevel;
+		return Result<None>();
+	}
+
 	/* Visit "return" statement */
 	Result<None> Compiler::visitReturnStatement(ReturnStatementNode& node) {
 
 		BEA_OK(None, writeReturnValue(*node.m_node));
+		return Result<None>();
+	}
+
+	/* Visit "continue" statement */
+	Result<None> Compiler::visitContinueStatement(ContinueStatementNode& node) {
+
+		writeScopeEnd(m_loopLevel);
+		scopeStream() << "continue";
+
+		return Result<None>();
+	}
+
+	/* Visit "break" statement */
+	Result<None> Compiler::visitBreakStatement(BreakStatementNode& node) {
+
+		writeScopeEnd(m_loopLevel);
+		scopeStream() << "break";
 
 		return Result<None>();
 	}
@@ -673,9 +837,11 @@ namespace bea {
 				m_classType->name.components.end()
 			);
 		Type *type = node.m_atom.type->type;
-		Type *returnType = type->function.returnType->type;
-
-		m_returnType = returnType;
+		Type *implType =
+			m_implementation?
+			m_implementation->type->type:
+			nullptr;
+		Type *implFType = type;
 
 		Hash implHash{};
 		std::string implHashString{};
@@ -692,6 +858,26 @@ namespace bea {
 				if (pair.second.type->type != type)
 					continue;
 				variable = &pair.second;
+				break;
+			}
+			for (auto& pair: implType->object.publicMembers) {
+
+				if (pair.first != node.m_name ||
+				    pair.second.overloadID != variable->overloadID)
+					continue;
+
+				implFType = pair.second.type->type;
+				break;
+			}
+			for (auto& pair: implType->object.privateMembers) {
+
+				if (implFType) break;
+
+				if (pair.first != node.m_name ||
+				    pair.second.overloadID != variable->overloadID)
+					continue;
+
+				implFType = pair.second.type->type;
 				break;
 			}
 		}
@@ -724,6 +910,8 @@ namespace bea {
 				break;
 			}
 		}
+		Type *returnType = implFType->function.returnType->type;
+		m_returnType = returnType;
 
 		/* Write function signature */
 		if (m_implementation)
@@ -732,23 +920,37 @@ namespace bea {
 				"____" << implHashString << "__" <<
 				node.m_name << "__" <<
 				variable->overloadID;
-
 		else m_stream <<
 			"$" << SerialName(name) << "____" <<
 			variable->overloadID;
 
 		m_stream << " :: ";
-		writeFunctionSignature(type, m_classType);
+		writeFunctionSignature(implFType, m_classType);
 		m_stream << " {\n";
 
 		/* Abstract function */
 		if (variable->flagAbstract) {
 
+			if (m_debug) {
+
+				m_stream <<
+					"$__std__pushCallee(\"" << name <<
+					"#" << variable->overloadID << "\"u8, $" <<
+					SerialName(name) << "____" <<
+					variable->overloadID << ")u64\n" <<
+					"var %__return1 = " <<
+					baseTypeReturn(returnType->base) <<
+					" ";
+			}
+			else
+				m_stream << "ret ";
+
 			m_stream <<
-				"ret *ptr (*ptr (%this + 16) + " <<
+				"*ptr (*ptr (%this + 16) + " <<
 				type->function.vtablePosition <<
 				") (";
 
+			/* Pass arguments */
 			std::size_t count = 0;
 			if (returnType->base == BaseType::Any) {
 
@@ -760,7 +962,7 @@ namespace bea {
 				if (count++) m_stream << ", ";
 				m_stream << "%this";
 			}
-			for (const auto& parameter: type->function.parameters) {
+			for (const auto& parameter: implFType->function.parameters) {
 
 				if (count++) m_stream << ", ";
 				m_stream << "%" << parameter.first;
@@ -768,18 +970,51 @@ namespace bea {
 				if (parameter.second.type->type->base == BaseType::Any)
 					m_stream << "__param";
 			}
-			m_stream <<
-				")" << baseTypeReturn(returnType->base) <<
-				"\n}\n";
+			m_stream << ")" << baseTypeReturn(returnType->base) << "\n";
+
+			/* Debug return value */
+			if (m_debug) m_stream <<
+				"$__std__popCallee()u64\n" <<
+				"ret %__return1\n";
+
+			m_stream << "}\n";
 
 			/* Default implementation */
 			m_stream <<
 				"$" << SerialName(name) << "____" <<
 				variable->overloadID << "impl :: ";
 
-			writeFunctionSignature(type, m_classType);
+			writeFunctionSignature(implFType, m_classType);
 			m_stream << " {\n";
 		}
+
+		/* Call stack information */
+		if (m_debug) {
+
+			m_stream << "$__std__pushCallee(\"";
+
+			if (m_implementation)
+				m_stream << m_classType->name << "::(" <<
+				*m_implementation->type << ")::" <<
+				node.m_name;
+			else
+				m_stream << name;
+
+			m_stream <<
+				"#" << variable->overloadID << "\"u8, $";
+
+			if (m_implementation)
+				m_stream <<
+					SerialName(m_classType->name) <<
+					"____" << implHashString << "__" <<
+					node.m_name << "__";
+			else
+				m_stream << SerialName(name) << "____";
+
+			m_stream << variable->overloadID << ")u64\n";
+		}
+
+		/* Return value */
 		if (returnType->base != BaseType::Any)
 			m_stream <<
 				"var %__return = " <<
@@ -793,21 +1028,39 @@ namespace bea {
 				Hash(m_classType->name).getValue() <<
 				"u32)ptr\n";
 
-		/* Function parameters */
+		/* Function parameter locals */
 		pushScope();
-		for (const auto& parameter: type->function.parameters) {
+
+		std::size_t i = 0;
+		for (const auto& parameter: implFType->function.parameters) {
 
 			Type *paramType = parameter.second.type->type;
+			Type *realParamType =
+				type->function.parameters.data()
+				[i++].second.type->type;
 
 			if (paramType->base == BaseType::Any) {
+				if (realParamType->base == BaseType::Any) {
 
-				m_stream << "var %" << parameter.first << " = [16] {}\n";
-				m_stream <<
-					"*u64 (%" << parameter.first << " + 0) = " <<
-					"*u64 (%" << parameter.first << "__param + 0)\n";
-				m_stream <<
-					"*u64 (%" << parameter.first << " + 8) = " <<
-					"*u64 (%" << parameter.first << "__param + 8)\n";
+					m_stream <<
+						"var %" << parameter.first <<
+						" = [16] {}\n";
+					m_stream <<
+						"*u64 (%" << parameter.first <<
+						" + 0ptr) = " << "*u64 (%" <<
+						parameter.first << "__param + 0ptr)\n";
+					m_stream <<
+						"*u64 (%" << parameter.first <<
+						" + 8ptr) = " << "*u64 (%" <<
+						parameter.first << "__param + 8ptr)\n";
+				}
+
+				/* "Break down" value */
+				else m_stream <<
+					"var %" << parameter.first << " = " <<
+					baseType(realParamType->base) <<
+					" *" << baseType(realParamType->base) <<
+					" (%" << parameter.first << " + 8ptr)\n";
 			}
 
 			/* Reference countable type */
@@ -843,11 +1096,10 @@ namespace bea {
 			};
 			m_rcScope[0].emplace_back(std::move(rc));
 		}
-		m_noPushBlockScope = true;
 
 		/* Initializer */
 		if (m_classType && node.m_name == "init" && node.m_useDefault) {
-			for (const auto& parameter: type->function.parameters) {
+			for (const auto& parameter: implFType->function.parameters) {
 
 				Type *paramType = parameter.second.type->type;
 
@@ -906,6 +1158,9 @@ namespace bea {
 		BEA_OK(None, visitFuncStatement(node));
 		m_useStream = true;
 
+		if (dynamic_cast<BlockNode *>(node.m_bodyNode.get()))
+			m_noPushBlockScope = true;
+
 		writeReturnValue(*node.m_bodyNode);
 		m_rcScope.clear();
 
@@ -923,6 +1178,8 @@ namespace bea {
 
 		BEA_OK(None, visitFuncStatement(node));
 		m_useStream = true;
+
+		m_blockLevel++;
 
 		BlockNode *blockNode = static_cast<BlockNode *>(
 			node.m_bodyNode.get()
@@ -956,6 +1213,7 @@ namespace bea {
 
 			m_stream << '\n';
 		}
+		m_blockLevel--;
 
 		/* Write end of scope */
 		if (!lastIsReturn) {
@@ -1424,6 +1682,8 @@ namespace bea {
 						pair.first << ")u64\n";
 			}
 		}
+		if (!toLevel && m_debug)
+			m_stream << "$__std__popCallee()u64\n";
 	}
 
 	/* Write return value */
@@ -1440,10 +1700,12 @@ namespace bea {
 			}
 			else {
 				m_stream <<
-					"$__std__setAny(%__return, " <<
-					(int)otherType->base << "u64, u64 ";
+					"*u64 (%__return + 0ptr) = " <<
+					(int)otherType->base << "u64\n" <<
+					"*" << baseType(otherType->base) <<
+					" (%__return + 8ptr) = ";
 				BEA_OK(None, visit(node));
-				m_stream << ")u64\n";
+				m_stream << "\n";
 			}
 		}
 		else {

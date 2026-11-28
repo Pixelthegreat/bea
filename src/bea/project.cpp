@@ -386,6 +386,9 @@ namespace bea {
 				"cc", "-o", buildOutput.c_str(),
 				initObjPath.c_str()
 			};
+			if (m_target == Target::Debug)
+				ccldArguments.push_back("-g");
+
 			for (const std::string& input: inputs)
 				ccldArguments.push_back(input.c_str());
 
@@ -619,7 +622,10 @@ namespace bea {
 			Result<Project *> result = getProject("std");
 
 			if (!stdlibProject)
-				stdlibProject = BEA_OK(None, loadProject(path));
+				stdlibProject =
+					BEA_OK(None, loadProject(
+						path, s_defaultURL, m_target
+					));
 			else
 				stdlibProject = result.value;
 
@@ -992,7 +998,10 @@ namespace bea {
 					swPath, std::strerror(errno)
 				)
 			);
-		Compiler compiler(*source.context, swStream);
+		Compiler compiler(
+			*source.context, swStream,
+			m_target == Target::Debug
+		);
 		BEA_OK(None, compiler.analyze(*source.node));
 
 		swStream.close();
@@ -1035,11 +1044,15 @@ namespace bea {
 			"{}/output.o",
 			source.outputPath
 		);
-		BEA_OK(None, runProcess({
+		std::vector<const char *> asmArguments = {
 			"cc", "-c", "-o",
 			objPath.c_str(),
 			asmPath.c_str()
-		}, s_verbose));
+		};
+		if (m_target == Target::Debug)
+			asmArguments.push_back("-g");
+
+		BEA_OK(None, runProcess(std::move(asmArguments), s_verbose));
 		if (s_verbose) std::cout << std::endl;
 
 		return Result<None>();

@@ -3,19 +3,49 @@
 	},
 	"functions": {
 		"std::runtime::println#0": {
-			"signature": "func std::runtime::println(message: std::string::String) -> std::none::None",
-			"briefDescription": "Print string message",
+			"signature": "func std::runtime::println(value: std::string::String) -> std::none::None",
+			"briefDescription": "Print string value",
 			"description": "This function is intended to be used either for standard library testing or bypassing the I/O subsystem in general.",
 			"genericParameters": {
 			},
 			"parameters": {
-				"message": {
+				"value": {
 					"type": "String",
-					"description": "The message to print"
+					"description": "The value to print"
 				}
 			},
 			"returns": {
 				"type": "None",
+				"description": ""
+			}
+		},
+		"std::runtime::println#1": {
+			"signature": "func std::runtime::println(value: Int) -> std::none::None",
+			"briefDescription": "Print string value",
+			"description": "This function is intended to be used either for standard library testing or bypassing the I/O subsystem in general.",
+			"genericParameters": {
+			},
+			"parameters": {
+				"value": {
+					"type": "Int",
+					"description": "The value to print"
+				}
+			},
+			"returns": {
+				"type": "None",
+				"description": ""
+			}
+		},
+		"std::runtime::panic#0": {
+			"signature": "func std::runtime::panic(message: std::string::String) -> std::none::None",
+			"briefDescription": "Panic",
+			"description": "This function should only be used in the following cases: - Debugging - Out of bounds exceptions - It is the only path out",
+			"genericParameters": {
+			},
+			"parameters": {
+			},
+			"returns": {
+				"type": "",
 				"description": ""
 			}
 		}

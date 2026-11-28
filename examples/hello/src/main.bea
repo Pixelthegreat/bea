@@ -7,7 +7,24 @@ module main
 
 use std::runtime as rt
 
+abstract class A {
+	pub abstract func doStuff2()
+}
+class B {
+	pub func init()!
+
+	impl A {
+		func doStuff2() {
+			rt::panic("Pretty cool, right?")
+		}
+	}
+}
+
 pub func main() {
 
-	rt::println("Hello, world!")
+	for i in 0..10 {
+		rt::println(i)
+	}
+	let a: A = new B()
+	a.doStuff2()
 }

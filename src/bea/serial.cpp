@@ -398,6 +398,8 @@ namespace bea {
 		Type *type = pair.second.get();
 		type->name = pair.first;
 
+		m_classType = type;
+
 		if (flags & 1) type->object.flagAbstract = true;
 
 		/* Read generic parameters */
@@ -408,10 +410,21 @@ namespace bea {
 
 		std::size_t typeStackEnd = m_types.size();
 
-		for (std::size_t i = 0; i < genericParameterCount; i++)
+		for (std::size_t i = 0; i < genericParameterCount; i++) {
+
 			type->object.genericParameters.emplace_back(
 				readGeneric().second
 			);
+			GenericInfo& info = type->object.genericParameters[i];
+
+			std::unique_ptr<Type> genericType =
+				std::make_unique<Type>(
+					BaseType::Any,
+					info.name.c_str()
+				);
+			type->object.internalTypes[info.name] =
+				std::move(genericType);
+		}
 		SYNC_TYPES;
 
 		/* Read members */
@@ -437,6 +450,7 @@ namespace bea {
 		SYNC_TYPES;
 
 		m_inClass--;
+		m_classType = nullptr;
 		return std::move(pair);
 	}
 
@@ -570,6 +584,19 @@ namespace bea {
 				readGeneric().second
 			);
 
+		/* Internal class type */
+		if (m_classType) {
+
+			for (auto& pair: m_classType->object.internalTypes) {
+
+				if (pair.first != typeID->name ||
+				    genericArgumentCount)
+					continue;
+
+				typeID->type = pair.second.get();
+				break;
+			}
+		}
 		m_typeIDs.push_back(typeID.get());
 		return std::move(typeID);
 	}

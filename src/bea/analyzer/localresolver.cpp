@@ -107,7 +107,7 @@ namespace bea {
 			std::make_unique<TypeID>(*info->type)
 		);
 		node.m_atom.overloadID = info->overloadID;
-		node.m_atom.scopeID = m_context.m_frames.size()-1;
+		node.m_atom.scopeID = info->scopeID;
 
 		return Result<None>();
 	}
@@ -1085,6 +1085,8 @@ checkRightType:
 		itemVariable.type = registerTypeID(
 			std::make_unique<TypeID>(*typeID)
 		);
+		itemVariable.scopeID = m_context.m_frames.size()-1;
+
 		node.m_atom.type = registerTypeID(
 			std::make_unique<TypeID>(*itemVariable.type)
 		);
@@ -1228,6 +1230,7 @@ checkRightType:
 			info.type = registerTypeID(
 				std::make_unique<TypeID>(*node.m_atom.type)
 			);
+			info.scopeID = m_context.m_frames.size()-1;
 		}
 
 		/* Check value type */
@@ -1276,6 +1279,7 @@ checkRightType:
 
 			VariableInfo& thisVariable = frame["this"];
 			thisVariable.type = std::make_unique<TypeID>(m_classType);
+			thisVariable.scopeID = m_context.m_frames.size()-1;
 
 			for (
 				const GenericInfo& parameter:

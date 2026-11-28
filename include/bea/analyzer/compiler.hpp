@@ -32,10 +32,12 @@ namespace bea {
 		 */
 		Compiler(
 			Context& context,
-			std::ostream& stream
+			std::ostream& stream,
+			bool debug = false
 		)
 			: NodeAnalyzerVisitor(context),
-			  m_stream(stream) {}
+			  m_stream(stream),
+			  m_debug(debug) {}
 
 		virtual Result<None> analyze(Node& node) override;
 
@@ -46,6 +48,7 @@ namespace bea {
 		virtual Result<None> visitString(StringNode& node) override;
 
 		virtual Result<None> visitVariableAccess(VariableAccessNode& node) override;
+		virtual Result<None> visitUnaryOperation(UnaryOperationNode& node) override;
 		virtual Result<None> visitAssignment(AssignmentNode& node) override;
 		virtual Result<None> visitBinaryOperation(BinaryOperationNode& node) override;
 		virtual Result<None> visitNew(NewNode& node) override;
@@ -53,7 +56,11 @@ namespace bea {
 		virtual Result<None> visitCall(CallNode& node) override;
 		virtual Result<None> visitNamedAccess(NamedAccessNode& node) override;
 
+		virtual Result<None> visitIfStatement(IfStatementNode& node) override;
+		virtual Result<None> visitWhileStatement(WhileStatementNode& node) override;
 		virtual Result<None> visitReturnStatement(ReturnStatementNode& node) override;
+		virtual Result<None> visitContinueStatement(ContinueStatementNode& node) override;
+		virtual Result<None> visitBreakStatement(BreakStatementNode& node) override;
 
 		virtual Result<None> visitLetStatement(LetStatementNode& node) override;
 
@@ -65,6 +72,8 @@ namespace bea {
 		virtual Result<None> visitClassStatement(ClassStatementNode& node) override;
 	private:
 		std::ostream& m_stream;
+		bool m_debug = false;
+
 		std::ostringstream m_initStream;
 		std::ostringstream m_ctorStream;
 
@@ -84,6 +93,7 @@ namespace bea {
 
 		std::size_t m_stringID = 0;
 		std::size_t m_iota = 0;
+		std::size_t m_loopLevel = 0;
 
 		std::vector<std::vector<std::pair<Name, BaseType>>> m_rcScope;
 

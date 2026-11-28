@@ -32,6 +32,7 @@ namespace bea {
 		letNode->m_atom.type = std::make_unique<TypeID>(
 			*m_returnType->generics[0].substitutedType
 		);
+		letNode->m_atom.scopeID = 1;
 		blockNode->m_nodes.emplace_back(std::move(letNode));
 
 		/* not result.okay */
@@ -213,6 +214,7 @@ namespace bea {
 			*pCallNode.m_atom.type
 		);
 		letIterNode->m_atom.typeEquality = TypeEquality::Equivalent;
+		letIterNode->m_atom.scopeID = 1;
 
 		blockNode->m_nodes.emplace_back(std::move(letIterNode));
 
@@ -225,7 +227,7 @@ namespace bea {
 		varNode2->m_atom.type = std::make_unique<TypeID>(
 			*pCallNode.m_atom.type
 		);
-		varNode2->m_atom.scopeID = node.m_atom.scopeID;
+		varNode2->m_atom.scopeID = 1;
 
 		auto memberNode2 = std::make_unique<NamedAccessNode>(
 			std::move(varNode2), "isAtEnd"
@@ -255,7 +257,7 @@ namespace bea {
 		varNode3->m_atom.type = std::make_unique<TypeID>(
 			*pCallNode.m_atom.type
 		);
-		varNode3->m_atom.scopeID = node.m_atom.scopeID;
+		varNode3->m_atom.scopeID = 1;
 
 		auto memberNode3 = std::make_unique<NamedAccessNode>(
 			std::move(varNode3), "next"
@@ -279,6 +281,7 @@ namespace bea {
 			*node.m_atom.type
 		);
 		letNode2->m_atom.typeEquality = TypeEquality::Equivalent;
+		letNode2->m_atom.scopeID = 1;
 
 		/* while condition { body } */
 		BlockNode *bodyNode = static_cast<BlockNode *>(
