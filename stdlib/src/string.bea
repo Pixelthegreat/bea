@@ -11,9 +11,23 @@ module string
 pub class String {
 	pointer: Int
 	mode: Int
+	length: Int
 
 	/*
 	 * @brief Construct empty string
+	 *
+	 * @returns None
 	 */
 	pub func init() #hollow
+
+	/*
+	 * @brief Get length of string
+	 *
+	 * @returns Int
+	 */
+	pub func getLength() -> Int => this.length
+
+	impl Add {
+		func add(other: Add) -> Add #hollow
+	}
 }

@@ -10,7 +10,42 @@
 #include <signal.h>
 #include <bea/runtime.h>
 
-extern Object *__main__main();
+#define MAX_DEPTH 256
+
+static struct {
+	const char *name;
+	void *address;
+} callees[MAX_DEPTH];
+static size_t callee_count = 0;
+
+/* panic */
+extern void __std__panic(const char *fmt, ...) {
+
+	fputs("\e[31;1mBea panic!\e[0m ", stderr);
+
+	va_list args;
+	va_start(args, fmt);
+	vfprintf(stderr, fmt, args);
+	va_end(args);
+
+	fputc('\n', stderr);
+
+	/* print stack trace */
+	if (!callee_count)
+		exit(255);
+
+	fprintf(stderr, "\n\e[90mTraceback (most recent call first):\n");
+
+	for (size_t i = callee_count; i; i--)
+		fprintf(
+			stderr,
+			"  %p - %s(...)\n",
+			callees[i-1].address,
+			callees[i-1].name
+		);
+	fputs("\e[39m\n", stderr);
+	exit(255);
+}
 
 /* allocate object */
 extern Object *__std__allocate(Class *class) {
@@ -21,19 +56,6 @@ extern Object *__std__allocate(Class *class) {
 	object->root = object;
 	object->class = class;
 	object->vtable = class->interfaces[0];
-
-	return object;
-}
-
-/* assign interface */
-extern Object *__std__assign(Object *object, size_t index, Class *class) {
-
-	Interface *interface = object->class->interfaces[index];
-	Object *component = (Object *)((void *)object + interface->position);
-
-	component->root = object->root;
-	component->class = class;
-	component->vtable = class->interfaces[0];
 
 	return object;
 }
@@ -54,6 +76,7 @@ extern Object *__std__cast(Object *object, uint32_t id) {
 		if (interface->id == id)
 			return (Object *)((void *)object + interface->position);
 	}
+	__std__panic("Invalid cast");
 	return NULL;
 }
 
@@ -162,43 +185,6 @@ extern void __std__deleteAny(Any *value) {
 	if (value->type != BaseTypeObject)
 		return;
 	__std__delete((Object *)value->value);
-}
-
-/* panic */
-#define MAX_DEPTH 256
-
-static struct {
-	const char *name;
-	void *address;
-} callees[MAX_DEPTH];
-static size_t callee_count = 0;
-
-extern void __std__panic(const char *fmt, ...) {
-
-	fputs("\e[31;1mBea panic!\e[0m ", stderr);
-
-	va_list args;
-	va_start(args, fmt);
-	vfprintf(stderr, fmt, args);
-	va_end(args);
-
-	fputc('\n', stderr);
-
-	/* print stack trace */
-	if (!callee_count)
-		exit(255);
-
-	fprintf(stderr, "\n\e[90mTraceback (most recent call first):\n");
-
-	for (size_t i = callee_count; i; i--)
-		fprintf(
-			stderr,
-			"  %p - %s(...)\n",
-			callees[i-1].address,
-			callees[i-1].name
-		);
-	fputs("\e[39m\n", stderr);
-	exit(255);
 }
 
 /* push callee information */

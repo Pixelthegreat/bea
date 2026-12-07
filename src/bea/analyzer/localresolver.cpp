@@ -1332,6 +1332,7 @@ checkRightType:
 			entry.type = registerTypeID(std::make_unique<TypeID>(
 				*parameter.second.type
 			));
+			entry.scopeID = m_context.m_frames.size()-1;
 		}
 		m_noPushBlockFrame = true;
 		return Result<None>();

@@ -932,6 +932,15 @@ namespace bea {
 		source.context->resolveStrayTypeIDs();
 		source.context->clearDeadFrames();
 
+		/* Trigger size calculations */
+		for (
+			std::pair<const Name, std::unique_ptr<::bea::Type>>& pair:
+			source.context->m_baseFrame->m_types
+		) {
+			pair.second->getSize();
+			pair.second->getVtableSize();
+		}
+
 		/* Local resolver analysis */
 		LocalResolver localResolver(*source.context);
 		BEA_OK(None, localResolver.analyze(*source.node));

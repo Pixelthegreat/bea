@@ -284,12 +284,22 @@ namespace bea {
 				for (auto& pair: object.publicMembers) {
 
 					pair.second.position = size;
-					size += pair.second.type->type->getSize();
+					size_t mSize = pair.second.type->type->getSize();
+
+					if (pair.second.type->type->base == BaseType::Object)
+						size += 8;
+					else
+						size += mSize;
 				}
 				for (auto& pair: object.privateMembers) {
 
 					pair.second.position = size;
-					size += pair.second.type->type->getSize();
+					size_t mSize = pair.second.type->type->getSize();
+
+					if (pair.second.type->type->base == BaseType::Object)
+						size += 8;
+					else
+						size += mSize;
 				}
 				for (auto& implementation: object.implementations) {
 

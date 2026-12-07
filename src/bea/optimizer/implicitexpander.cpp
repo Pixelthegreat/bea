@@ -479,6 +479,8 @@ checkRightType:
 	/* Visit function call */
 	Result<None> ImplicitExpander::visitCall(CallNode& node) {
 
+		BEA_OK(None, visit(*node.m_node));
+
 		Type *fType = node.m_atom.variable->type->type;
 		for (std::size_t i = 0; i < fType->function.parameters.size(); i++) {
 

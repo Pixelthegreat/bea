@@ -74,7 +74,7 @@ namespace bea {
 					else if (type->base == BaseType::Any)
 						deleteAnyRef = true;
 				}
-				else if (!node.m_atom.flagExpression) {
+				else if (node.m_atom.flagExpression) {
 
 					keepRef = true;
 					lastType = type;
@@ -82,7 +82,10 @@ namespace bea {
 			}
 			if (deleteRef) scopeStream() << "$__std__delete(";
 			if (deleteAnyRef) scopeStream() << "$__std__deleteAny(";
-			if (keepRef) scopeStream() << "var %__keep = ptr ";
+			if (keepRef) scopeStream() <<
+				"var %__keep = " <<
+				baseType(lastType->base) <<
+				" ";
 
 			BEA_OK(None, visit(*statement));
 
@@ -100,9 +103,11 @@ namespace bea {
 			writeScopeEnd(m_rcScope.size()-1);
 
 		if (keepRef && lastType->base == BaseType::Object)
-			scopeStream() << "$__std__decrefSafe(%__keep)ptr\n%__keep\n";
+			scopeStream() << "$__std__decrefSafe(%__keep)ptr\n";
+		if (keepRef)
+			scopeStream() << "%__keep\n";
 
-		scopeStream() << "}\n";
+		scopeStream() << "}";
 
 		if (!noPushBlockScope)
 			popScope();

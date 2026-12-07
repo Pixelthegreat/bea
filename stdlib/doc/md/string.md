@@ -4,6 +4,7 @@
 - [Classes](#classes)
   - [`std::string::String`](#stdstringstring)
     - [`init` \(0\)](#stdstringstringinit-0)
+    - [`getLength` \(0\)](#stdstringstringgetlength-0)
 
 ## Classes
 
@@ -11,6 +12,9 @@
 ```bea
 class std::string::String
 ```
+_Implements:_
+- `std::operator::Add`
+
 Brief: String object
 
 ---
@@ -24,7 +28,20 @@ Brief: Construct empty string
 _Parameters:_
 
 _Returns:_
-- `std::none::None`
+- `None`
+
+---
+
+#### `std::string::String::getLength` \(0\)
+```bea
+func getLength() -> Int
+```
+Brief: Get length of string
+
+_Parameters:_
+
+_Returns:_
+- `Int`
 
 ---
 

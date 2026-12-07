@@ -7,24 +7,15 @@ module main
 
 use std::runtime as rt
 
-abstract class A {
-	pub abstract func doStuff2()
-}
-class B {
-	pub func init()!
+func doStuff() -> Result<None> {
 
-	impl A {
-		func doStuff2() {
-			rt::panic("Pretty cool, right?")
-		}
-	}
+	rt::println(new Result<Int>(new Error("Hello, world!"))?)
 }
 
-pub func main() {
+pub func main() -> Result<None> {
 
-	for i in 0..10 {
-		rt::println(i)
+	let result = doStuff()
+	if not result.okay {
+		rt::println("\e[31mError\e[39m: " + result.error.message)
 	}
-	let a: A = new B()
-	a.doStuff2()
 }

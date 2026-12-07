@@ -18,12 +18,26 @@
 					"parameters": {
 					},
 					"returns": {
-						"type": "",
+						"type": "None",
+						"description": ""
+					}
+				},
+				"getLength#0": {
+					"signature": "func getLength() -> Int",
+					"briefDescription": "Get length of string",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "Int",
 						"description": ""
 					}
 				}
 			},
 			"implementations": [
+				"std::operator::Add"
 			]
 		}
 	},

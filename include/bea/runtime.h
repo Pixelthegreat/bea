@@ -114,6 +114,7 @@ typedef struct String {
 	Object _base;
 	uint8_t *pointer;
 	uint64_t mode;
+	uint64_t length;
 } __attribute__((packed)) String;
 
 /*
