@@ -30,4 +30,7 @@ pub class String {
 	impl Add {
 		func add(other: Add) -> Add #hollow
 	}
+	impl True {
+		func isTrue() -> Boolean #hollow
+	}
 }

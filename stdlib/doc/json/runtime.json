@@ -43,9 +43,38 @@
 			"genericParameters": {
 			},
 			"parameters": {
+				"message": {
+					"type": "String",
+					"description": "The panic message to print"
+				}
 			},
 			"returns": {
-				"type": "",
+				"type": "None",
+				"description": ""
+			}
+		},
+		"std::runtime::assertOutOfBounds#0": {
+			"signature": "func std::runtime::assertOutOfBounds(start: Int, end: Int, value: Int) -> std::none::None",
+			"briefDescription": "Out of bounds assertion",
+			"description": "",
+			"genericParameters": {
+			},
+			"parameters": {
+				"start": {
+					"type": "Int",
+					"description": "The start of the range"
+				},
+				"end": {
+					"type": "Int",
+					"description": "The end of the range"
+				},
+				"value": {
+					"type": "Int",
+					"description": "The value to compare"
+				}
+			},
+			"returns": {
+				"type": "None",
 				"description": ""
 			}
 		}

@@ -19,6 +19,15 @@ namespace bea {
 
 		m_stream <<
 			"$" << SerialName(m_context.m_moduleName) <<
+			"____initclass :: proc() u64 {\n";
+
+		m_stream << m_initClassStream.str();
+		m_initClassStream.str("");
+
+		m_stream << "}\n";
+
+		m_stream <<
+			"$" << SerialName(m_context.m_moduleName) <<
 			"____init :: proc() u64 {\n";
 
 		m_stream << m_initStream.str();
@@ -1065,12 +1074,13 @@ namespace bea {
 					"var %" << parameter.first << " = " <<
 					baseType(realParamType->base) <<
 					" *" << baseType(realParamType->base) <<
-					" (%" << parameter.first << " + 8ptr)\n";
+					" (%" << parameter.first <<
+					"__param + 8ptr)\n";
 			}
 
 			/* Reference countable type */
-			if (paramType->base != BaseType::Object &&
-			    paramType->base != BaseType::Any)
+			if (realParamType->base != BaseType::Object &&
+			    realParamType->base != BaseType::Any)
 				continue;
 
 			std::pair<Name, BaseType> rc = {
@@ -1079,7 +1089,7 @@ namespace bea {
 			};
 			m_rcScope[0].emplace_back(std::move(rc));
 
-			if (paramType->base == BaseType::Object)
+			if (realParamType->base == BaseType::Object)
 				m_stream <<
 					"$__std__incref(%" <<
 					parameter.first <<
@@ -1321,25 +1331,25 @@ namespace bea {
 		}
 
 		/* Construct class information */
-		m_initStream <<
+		m_initClassStream <<
 			"*u64 ($" << SerialName(node.m_name) << "____class + 0) = " <<
 			interfaceCount << "u64\n";
 
-		m_initStream <<
+		m_initClassStream <<
 			"*u64 ($" << SerialName(node.m_name) << "____class + 8) = " <<
 			type->getSize() << "u64\n";
 
-		m_initStream <<
+		m_initClassStream <<
 			"*ptr ($" << SerialName(node.m_name) << "____class + 16) = $" <<
 			SerialName(node.m_name) << "____dtor\n";
 
 		for (std::size_t i = 0; i < interfaceCount; i++)
-			m_initStream << "*ptr ($" << SerialName(node.m_name) <<
+			m_initClassStream << "*ptr ($" << SerialName(node.m_name) <<
 			"____class + " << (32 + i * 8) << ") = $" <<
 			SerialName(node.m_name) << "____if" << i << "\n";
 
 		/* Construct self vtable */
-		m_initStream <<
+		m_initClassStream <<
 			"*u32 ($" << SerialName(node.m_name) << "____if0 + 0) = " <<
 			Hash(node.m_name).getValue() << "u32\n";
 
@@ -1349,7 +1359,7 @@ namespace bea {
 				continue;
 			Type *fType = pair.second.type->type;
 
-			m_initStream <<
+			m_initClassStream <<
 				"*ptr ($" << SerialName(node.m_name) << "____if0 + " <<
 				fType->function.vtablePosition << ") = $" <<
 				SerialName(node.m_name) << "__" << pair.first <<
@@ -1361,7 +1371,7 @@ namespace bea {
 				continue;
 			Type *fType = pair.second.type->type;
 
-			m_initStream <<
+			m_initClassStream <<
 				"*ptr ($" << SerialName(node.m_name) << "____if0 + " <<
 				fType->function.vtablePosition << ") = $" <<
 				SerialName(node.m_name) << "__" << pair.first <<
@@ -1379,11 +1389,11 @@ namespace bea {
 			std::uint32_t implHashValue = implHash.getValue();
 			std::string implHashString = implHash.toString();
 
-			m_initStream <<
+			m_initClassStream <<
 				"*u32 ($" << SerialName(node.m_name) << "____if" <<
 				i << " + 0) = " << implHashValue << "u32\n";
 
-			m_initStream <<
+			m_initClassStream <<
 				"*u64 ($" << SerialName(node.m_name) << "____if" <<
 				i << " + 4) = " << implementation.position << "u64\n";
 
@@ -1405,26 +1415,26 @@ namespace bea {
 						break;
 					}
 				}
-				m_initStream <<
+				m_initClassStream <<
 					"*ptr ($" << SerialName(node.m_name) <<
 					"____if" << i << " + " <<
 					fType->function.vtablePosition <<
 					") = $";
 
 				if (!variable) /* Use default implementation */
-					m_initStream <<
+					m_initClassStream <<
 						SerialName(implType->name) <<
 						"__" << pair.first << "____" <<
 						pair.second.overloadID << "impl";
 
 				else /* Use provided implementation */
-					m_initStream <<
+					m_initClassStream <<
 						SerialName(node.m_name) <<
 						"____" << implHashString << "__" <<
 						pair.first << "__" <<
 						pair.second.overloadID;
 
-				m_initStream << '\n';
+				m_initClassStream << '\n';
 			}
 			for (const auto& pair: implType->object.privateMembers) {
 
@@ -1443,23 +1453,23 @@ namespace bea {
 						break;
 					}
 				}
-				m_initStream <<
+				m_initClassStream <<
 					"*ptr ($" << SerialName(node.m_name) <<
 					"____if" << i << " + " <<
 					fType->function.vtablePosition <<
 					") = $";
 
 				if (!variable) /* Use default implementation */
-					m_initStream << SerialName(implType->name) <<
+					m_initClassStream << SerialName(implType->name) <<
 					"__" << pair.first << "__" <<
 					pair.second.overloadID << "impl";
 
 				else /* Use provided implementation */
-					m_initStream << SerialName(node.m_name) <<
+					m_initClassStream << SerialName(node.m_name) <<
 					"____" << implHashString << "__" <<
 					pair.first << "__" << pair.second.overloadID;
 
-				m_initStream << '\n';
+				m_initClassStream << '\n';
 			}
 			i++;
 		}

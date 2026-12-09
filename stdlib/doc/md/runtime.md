@@ -5,6 +5,7 @@
   - [`std::runtime::println`](#stdruntimeprintln-0)
   - [`std::runtime::println`](#stdruntimeprintln-1)
   - [`std::runtime::panic`](#stdruntimepanic-0)
+  - [`std::runtime::assertOutOfBounds`](#stdruntimeassertoutofbounds-0)
 
 ## Functions
 
@@ -49,9 +50,26 @@ Brief: Panic
 This function should only be used in the following cases: - Debugging - Out of bounds exceptions - It is the only path out
 
 _Parameters:_
+- `message: String`: The panic message to print
 
 _Returns:_
-- `std::none::None`
+- `None`
+
+---
+
+### `std::runtime::assertOutOfBounds` \(0\)
+```bea
+func std::runtime::assertOutOfBounds(start: Int, end: Int, value: Int) -> std::none::None
+```
+Brief: Out of bounds assertion
+
+_Parameters:_
+- `start: Int`: The start of the range
+- `end: Int`: The end of the range
+- `value: Int`: The value to compare
+
+_Returns:_
+- `None`
 
 ---
 

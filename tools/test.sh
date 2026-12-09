@@ -1,0 +1,18 @@
+#!/bin/sh
+tests=arrayview
+
+i=0
+for test in $tests; do
+	bin/bea build "test/$test" -q -T debug
+	error=$?
+	if [ $error -eq 0 ]; then
+		"test/$test/build/debug/$test"
+		error=$?
+	fi
+	if [ $error -ne 0 ]; then
+		echo "\e[31mTest $i '$test' failed (code $error)\e[39m"
+	else
+		echo "\e[32mTest $i '$test' succeeded"
+	fi
+	i=$((i+1))
+done

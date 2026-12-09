@@ -118,6 +118,16 @@ typedef struct String {
 } __attribute__((packed)) String;
 
 /*
+ * Array object
+ */
+typedef struct Array {
+	Object _base;
+	uint64_t size;
+	void *pointer;
+	uint64_t dataType;
+} __attribute__((packed)) Array;
+
+/*
  * Common utility functions
  */
 extern Object *__std__allocate(Class *class);

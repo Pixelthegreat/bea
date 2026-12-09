@@ -14,6 +14,7 @@ class std::string::String
 ```
 _Implements:_
 - `std::operator::Add`
+- `std::operator::True`
 
 Brief: String object
 

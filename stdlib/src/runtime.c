@@ -76,7 +76,6 @@ extern Object *__std__cast(Object *object, uint32_t id) {
 		if (interface->id == id)
 			return (Object *)((void *)object + interface->position);
 	}
-	__std__panic("Invalid cast");
 	return NULL;
 }
 
@@ -241,10 +240,9 @@ static void sigh_segv(int _) {
 /* main */
 extern uint64_t ____beainit();
 
-extern uint64_t __std__main(void (*proc_main)(void)) {
+extern uint64_t __std__main(uint64_t (*proc_main)(void)) {
 
-	proc_main();
-	return 0;
+	return proc_main();
 }
 
 int main() {

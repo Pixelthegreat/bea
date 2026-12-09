@@ -358,6 +358,9 @@ namespace bea {
 	/* Initialize aliases */
 	void Context::initAliases() {
 
+		if (!m_sourcePath.ends_with("stdlib/src/array.bea"))
+			m_aliases["Array"] = {"std", "array", "Array"};
+
 		if (!m_sourcePath.ends_with("stdlib/src/iterator.bea")) {
 
 			m_aliases["Iterable"] = {"std", "iterator", "Iterable"};

@@ -1,0 +1,21 @@
+module main
+
+pub func main() -> Int {
+
+	let array = new Array<Int>(10)
+
+	for i in 0..array.getSize() {
+		array[i] = i * 2 + 1
+	}
+	if array[5] != 11 {
+		return 1
+	}
+	let view = new std::array::View<Int>(array, 3, 7)
+	view[1] = 123
+	if view[1] != 123 {
+		return 2
+	}
+	if array[4] != 123 {
+		return 3
+	}
+}

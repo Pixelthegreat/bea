@@ -74,7 +74,9 @@ namespace bea {
 		std::ostream& m_stream;
 		bool m_debug = false;
 
+		std::ostringstream m_initClassStream;
 		std::ostringstream m_initStream;
+
 		std::ostringstream m_ctorStream;
 
 		std::ostringstream m_dummyStream;

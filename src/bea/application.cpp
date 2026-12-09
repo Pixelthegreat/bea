@@ -55,11 +55,15 @@ namespace bea {
 			if (!result.okay) {
 
 				std::cerr << *result.error << std::endl;
-				std::cout << "\e[1;31mBuild unsuccessful\e[0m" << std::endl;
+				std::cout <<
+					"\e[1;31mBuild unsuccessful\e[0m" <<
+					std::endl;
 				result.error = nullptr;
 			}
-			else
-				std::cout << "\e[1;32mBuild successful\e[0m" << std::endl;
+			else if (!Project::s_quiet)
+				std::cout <<
+					"\e[1;32mBuild successful\e[0m" <<
+					std::endl;
 		}
 
 		/* Build and run project */
@@ -77,11 +81,16 @@ namespace bea {
 			if (!result.okay) {
 
 				std::cerr << *result.error << std::endl;
-				std::cout << "\e[1;31mBuild unsuccessful\e[0m" << std::endl;
+				std::cout <<
+					"\e[1;31mBuild unsuccessful\e[0m" <<
+					std::endl;
 				result.error = nullptr;
 			}
 			else {
-				std::cout << "\e[1;32mBuild successful\e[0m" << std::endl;
+				if (!Project::s_quiet)
+					std::cout <<
+						"\e[1;32mBuild successful\e[0m" <<
+						std::endl;
 				result = project->run();
 			}
 		}
@@ -135,6 +144,10 @@ namespace bea {
 				else if (!std::strcmp(arg, "-B") || !std::strcmp(arg, "--build-all"))
 					Project::s_buildAll = true;
 
+				/* Quiet output */
+				else if (!std::strcmp(arg, "-q") || !std::strcmp(arg, "--quiet"))
+					Project::s_quiet = true;
+
 				/* Error */
 				else
 					return Result<None>(std::format(
@@ -178,6 +191,7 @@ namespace bea {
 			"\nBuild options:\n"
 			"    -B|--build-all        Build all sources\n"
 			"    -T|--target <target>  Build target (debug or release)\n"
-			"    -v|--verbose          Print verbose command output\n";
+			"    -v|--verbose          Print verbose command output\n"
+			"    -q|--quiet            Print only error and warning output\n";
 	}
 }

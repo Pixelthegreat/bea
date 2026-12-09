@@ -506,13 +506,13 @@
 			},
 			"functions": {
 				"get#0": {
-					"signature": "abstract func get(index: K) -> V",
+					"signature": "abstract func get(key: K) -> V",
 					"briefDescription": "Get value at index",
 					"description": "This function should make use of assertions for bounds checks.",
 					"genericParameters": {
 					},
 					"parameters": {
-						"index": {
+						"key": {
 							"type": "K",
 							"description": "The index of the value"
 						}
@@ -523,13 +523,13 @@
 					}
 				},
 				"set#0": {
-					"signature": "abstract func set(index: K, value: V) -> V",
+					"signature": "abstract func set(key: K, value: V) -> V",
 					"briefDescription": "Set value at index",
 					"description": "This function should make use of assertions for bounds checks.",
 					"genericParameters": {
 					},
 					"parameters": {
-						"index": {
+						"key": {
 							"type": "K",
 							"description": "The index of the value"
 						},

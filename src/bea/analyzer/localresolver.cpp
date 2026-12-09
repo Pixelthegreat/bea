@@ -207,17 +207,48 @@ namespace bea {
 		BEA_OK(None, visit(*node.m_rightNode));
 
 		/* Check assignability */
-		if (!dynamic_cast<VariableAccessNode *>(node.m_leftNode.get()) &&
-		    !dynamic_cast<NamedAccessNode *>(node.m_leftNode.get()) &&
-		    !dynamic_cast<IndexedAccessNode *>(node.m_leftNode.get()))
+		VariableAccessNode *varNode =
+			dynamic_cast<VariableAccessNode *>(
+				node.m_leftNode.get()
+			);
+		NamedAccessNode *memberNode =
+			dynamic_cast<NamedAccessNode *>(
+				node.m_leftNode.get()
+			);
+		IndexedAccessNode *indexNode =
+			dynamic_cast<IndexedAccessNode *>(
+				node.m_leftNode.get()
+			);
+
+		if (!varNode && !memberNode && !indexNode)
 			return Result<None>(
 				node.m_position,
 				"Can't assign to value directly"
 			);
 
 		/* Check types */
+		if (memberNode || indexNode) {
+
+			Node *typedNode =
+				memberNode? memberNode->m_node.get():
+				indexNode->m_node.get();
+
+			const TypeID& tTypeID = *typedNode->m_atom.type;
+			const Type& tType = *tTypeID.type;
+
+			node.m_atom.type = substituteTypes(
+				*node.m_leftNode->m_atom.type,
+				tType.object.genericParameters,
+				tTypeID.generics
+			);
+		}
+		else node.m_atom.type = registerTypeID(
+			std::make_unique<TypeID>(
+				*node.m_leftNode->m_atom.type
+			)
+		);
 		node.m_atom.typeEquality =
-			node.m_leftNode->m_atom.type->equalTo(
+			node.m_atom.type->equalTo(
 				*node.m_rightNode->m_atom.type
 			);
 		if (!node.m_atom.typeEquality)
@@ -227,25 +258,6 @@ namespace bea {
 					"Mismatched types ({} and {})",
 					*node.m_leftNode->m_atom.type,
 					*node.m_rightNode->m_atom.type
-				)
-			);
-
-		/* Get value type */
-		IndexedAccessNode *indexNode =
-			dynamic_cast<IndexedAccessNode *>(
-				node.m_leftNode.get()
-			);
-		if (indexNode)
-			node.m_atom.type = registerTypeID(
-				std::make_unique<TypeID>(
-					*indexNode->m_atom.type->
-					generics[0].substitutedType
-				)
-			);
-		else
-			node.m_atom.type = registerTypeID(
-				std::make_unique<TypeID>(
-					*node.m_leftNode->m_atom.type
 				)
 			);
 
@@ -984,11 +996,11 @@ checkRightType:
 					*node.m_indexNode->m_atom.type
 				)
 			);
-		node.m_atom.type = registerTypeID(
-			std::make_unique<TypeID>(
-				*node.m_atom.operationImpl->
-				type->generics[1].substitutedType
-			)
+		node.m_atom.type = substituteTypes(
+			*node.m_atom.operationImpl->
+			type->generics[1].substitutedType,
+			type->object.genericParameters,
+			node.m_node->m_atom.type->generics
 		);
 		return Result<None>();
 	}
@@ -1490,6 +1502,30 @@ checkRightType:
 					if (lowest != TypeEquality::Equivalent)
 						continue;
 
+					/* compare parameter names */
+					for (
+						std::size_t i = 0;
+						i < fType->function.
+						parameters.size();
+						i++
+					) {
+						const Name& a =
+							fType->function.
+							parameters.data()[i].first;
+						const Name& b =
+							compareFType->function.
+							parameters.data()[i].first;
+
+						if (a != b) return Result<None>(
+							node.m_position,
+							std::format(
+								"Parameter names for "
+								"implementation do not "
+								"match ('{}' and '{}')",
+								a, b
+							)
+						);
+					}
 					pair.second.overloadID =
 						compare.second.overloadID;
 					variable = &compare.second;

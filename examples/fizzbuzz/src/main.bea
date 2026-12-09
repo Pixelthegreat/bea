@@ -1,0 +1,21 @@
+module main
+
+use std::runtime as rt
+
+pub func main() {
+
+	for i in 1..101 {
+		let s = ""
+		if i % 3 == 0 {
+			s = "Fizz"
+		}
+		if i % 5 == 0 {
+			s += "Buzz"
+		}
+		if not s {
+			rt::println(i)
+		} else {
+			rt::println(s)
+		}
+	}
+}

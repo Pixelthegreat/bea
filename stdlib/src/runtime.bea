@@ -39,5 +39,27 @@ pub func println(value: Int) #hollow
  * - Debugging\
  * - Out of bounds exceptions\
  * - It is the only path out
+ *
+ * @param message String The panic message to print
+ *
+ * @returns None
  */
 pub func panic(message: String) #hollow
+
+/*
+ * @brief Out of bounds assertion
+ *
+ * @param start Int The start of the range
+ *
+ * @param end Int The end of the range
+ *
+ * @param value Int The value to compare
+ *
+ * @returns None
+ */
+pub func assertOutOfBounds(start: Int, end: Int, value: Int) {
+
+	if value < start or value >= end {
+		panic("Bounds assertion failed")
+	}
+}

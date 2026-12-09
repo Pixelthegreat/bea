@@ -248,11 +248,11 @@ pub abstract class Index<K, V> {
 	 * @desc This function should make use of\
 	 * assertions for bounds checks.
 	 *
-	 * @param index K The index of the value
+	 * @param key K The index of the value
 	 *
 	 * @returns V
 	 */
-	pub abstract func get(index: K) -> V
+	pub abstract func get(key: K) -> V
 
 	/*
 	 * @brief Set value at index
@@ -260,10 +260,10 @@ pub abstract class Index<K, V> {
 	 * @desc This function should make use of\
 	 * assertions for bounds checks.
 	 *
-	 * @param index K The index of the value
+	 * @param key K The index of the value
 	 * @param value V The value to set
 	 *
 	 * @returns V The value assigned
 	 */
-	pub abstract func set(index: K, value: V) -> V
+	pub abstract func set(key: K, value: V) -> V
 }

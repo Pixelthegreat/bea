@@ -67,3 +67,12 @@ extern Object *std__string__String____c487e75a__add__0(Object *object, Object *o
 
 	return __std__cast(c, 0xc487e75a);
 }
+
+/* get truthiness of string */
+extern Boolean std__string__String____cc7dddf5__isTrue__0(Object *object) {
+
+	Boolean value = ((String *)object->root)->length > 0;
+	__std__delete(object);
+
+	return value;
+}

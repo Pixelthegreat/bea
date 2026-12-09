@@ -441,14 +441,14 @@ _Generic parameters:_
 
 #### `std::operator::Index::get` \(0\)
 ```bea
-abstract func get(index: K) -> V
+abstract func get(key: K) -> V
 ```
 Brief: Get value at index
 
 This function should make use of assertions for bounds checks.
 
 _Parameters:_
-- `index: K`: The index of the value
+- `key: K`: The index of the value
 
 _Returns:_
 - `V`
@@ -457,14 +457,14 @@ _Returns:_
 
 #### `std::operator::Index::set` \(0\)
 ```bea
-abstract func set(index: K, value: V) -> V
+abstract func set(key: K, value: V) -> V
 ```
 Brief: Set value at index
 
 This function should make use of assertions for bounds checks.
 
 _Parameters:_
-- `index: K`: The index of the value
+- `key: K`: The index of the value
 - `value: V`: The value to set
 
 _Returns:_

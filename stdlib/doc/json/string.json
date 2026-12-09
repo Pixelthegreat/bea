@@ -37,7 +37,8 @@
 				}
 			},
 			"implementations": [
-				"std::operator::Add"
+				"std::operator::Add",
+				"std::operator::True"
 			]
 		}
 	},

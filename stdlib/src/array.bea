@@ -1,0 +1,73 @@
+/*
+ * Copyright 2026, Elliot Kohlmyer
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+module array
+
+use std::runtime as rt
+
+/*
+ * @brief Fixed size array
+ *
+ * @desc Like List, Array tightly packs the elements in
+ * memory.
+ */
+class Array<T> {
+	size: Int
+	pointer: Int
+	dataType: Int
+
+	/*
+	 * @brief Initialize array
+	 *
+	 * @param size Int The size of the array
+	 *
+	 * @returns None
+	 */
+	pub func init(size: Int) #hollow
+
+	/*
+	 * @brief Get the array size
+	 *
+	 * @returns Int
+	 */
+	pub func getSize() -> Int => this.size
+
+	impl Index<Int, T> {
+		func get(key: Int) -> T #hollow
+		func set(key: Int, value: T) -> T #hollow
+	}
+}
+
+/*
+ * @brief Array view / slice
+ */
+class View<T> {
+	pub container: Array<T>
+	pub start: Int
+	pub end: Int
+
+	/*
+	 * @brief Initialize with start value
+	 */
+	pub func init(container: Array<T>, start: Int)!
+
+	/*
+	 * @brief Initialize with start and end values
+	 */
+	pub func init(container: Array<T>, start: Int, end: Int)!
+
+	impl Index<Int, T> {
+		func get(key: Int) -> T {
+
+			rt::assertOutOfBounds(0, this.end - this.start, key)
+			return this.container[this.start + key]
+		}
+		func set(key: Int, value: T) -> T {
+
+			rt::assertOutOfBounds(0, this.end - this.start, key)
+			return this.container[this.start + key] = value
+		}
+	}
+}

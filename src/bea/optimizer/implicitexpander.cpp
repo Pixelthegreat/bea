@@ -168,16 +168,20 @@ namespace bea {
 		}
 
 		/* cast<Type>(result) */
-		auto castBackTypeNode = std::make_unique<TypeNode>(type->name);
-		castBackTypeNode->m_atom.type = std::make_unique<TypeID>(type);
+		if (node.m_operation != "not") {
 
-		auto castBackNode = std::make_unique<CastNode>(
-			std::move(castBackTypeNode),
-			std::move(resultNode)
-		);
-		castBackNode->m_atom.type = std::make_unique<TypeID>(type);
+			auto castBackTypeNode = std::make_unique<TypeNode>(type->name);
+			castBackTypeNode->m_atom.type = std::make_unique<TypeID>(type);
 
-		m_optimizedNodes.emplace_back(std::move(castBackNode));
+			auto castBackNode = std::make_unique<CastNode>(
+				std::move(castBackTypeNode),
+				std::move(resultNode)
+			);
+			castBackNode->m_atom.type = std::make_unique<TypeID>(type);
+
+			m_optimizedNodes.emplace_back(std::move(castBackNode));
+		}
+		else m_optimizedNodes.emplace_back(std::move(resultNode));
 		return Mode::Replace;
 	}
 
@@ -282,9 +286,8 @@ namespace bea {
 			std::move(node.m_rightNode)
 		);
 
-		callNode->m_atom.type = std::move(
-			callNode->m_atom.type->
-			generics[0].substitutedType
+		callNode->m_atom.type = std::make_unique<TypeID>(
+			*node.m_leftNode->m_atom.type
 		);
 		m_optimizedNodes.emplace_back(std::move(callNode));
 		return Mode::Replace;

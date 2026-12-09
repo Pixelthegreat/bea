@@ -1112,6 +1112,7 @@ namespace bea {
 		static const TokenMatchList s_termTokens = {
 			{TokenType::Symbol, "*"},
 			{TokenType::Symbol, "/"},
+			{TokenType::Symbol, "%"},
 			{TokenType::Symbol, "<<"},
 			{TokenType::Symbol, ">>"},
 		};

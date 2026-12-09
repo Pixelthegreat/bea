@@ -29,6 +29,7 @@ namespace bea {
 	std::string Project::s_globalPath;
 	bool Project::s_verbose = false;
 	bool Project::s_buildAll = false;
+	bool Project::s_quiet = false;
 
 	std::vector<std::unique_ptr<Project>> Project::s_projects;
 
@@ -195,10 +196,11 @@ namespace bea {
 		if (!m_rebuild) return Result<None>();
 		m_rebuild = false;
 
-		std::cout <<
-			"Building " << m_name <<
-			" (" << targetToString(m_target) <<
-			")...\n" << std::endl;
+		if (!s_quiet)
+			std::cout <<
+				"Building " << m_name <<
+				" (" << targetToString(m_target) <<
+				")...\n" << std::endl;
 
 		std::size_t stages = 2;
 
@@ -231,7 +233,8 @@ namespace bea {
 					std::move(ccArguments),
 					s_verbose
 				));
-				if (s_verbose) std::cout << std::endl;
+				if (s_verbose && !s_quiet)
+					std::cout << std::endl;
 			}
 		}
 
@@ -348,6 +351,16 @@ namespace bea {
 			initQbeStream << "call $";
 			for (const std::string component: source->moduleName)
 				initQbeStream << component << "__";
+			initQbeStream << "__initclass()\n";
+		}
+		for (std::unique_ptr<Source>& source: m_sources) {
+
+			if (source->kind != SourceKind::Bea)
+				continue;
+
+			initQbeStream << "call $";
+			for (const std::string component: source->moduleName)
+				initQbeStream << component << "__";
 			initQbeStream << "__init()\n";
 		}
 
@@ -371,13 +384,13 @@ namespace bea {
 			qbePath.c_str(), "-o",
 			initAsmPath.c_str(),
 			initQbePath.c_str()
-		}, s_verbose));
+		}, s_verbose && !s_quiet));
 
 		BEA_OK(None, runProcess({
 			"cc", "-c", "-o",
 			initObjPath.c_str(),
 			initAsmPath.c_str()
-		}, s_verbose));
+		}, s_verbose && !s_quiet));
 
 		/* Run linker */
 		if (m_type == Type::Executable) {
@@ -428,10 +441,11 @@ namespace bea {
 				m_name
 			));
 
-		std::cout <<
-			"Running " << m_name <<
-			" (" << targetToString(m_target) <<
-			")..." << std::endl;
+		if (!s_quiet)
+			std::cout <<
+				"Running " << m_name <<
+				" (" << targetToString(m_target) <<
+				")..." << std::endl;
 
 		/* Run process */
 		std::string path = std::format(
@@ -442,7 +456,7 @@ namespace bea {
 
 		BEA_OK(None, runProcess({
 			path.c_str(),
-		}, s_verbose));
+		}, s_verbose && !s_quiet));
 		return Result<None>();
 	}
 
@@ -494,6 +508,8 @@ namespace bea {
 		std::size_t width,
 		const std::string& text
 	) {
+		if (s_quiet) return;
+
 		std::size_t size = 40;
 
 		std::size_t position = index * width / count;
@@ -705,7 +721,10 @@ namespace bea {
 	/* Fetch project */
 	Result<None> Project::fetch() {
 
-		std::cout << "Fetching '" << m_url << "'..." << std::endl;
+		if (!s_quiet)
+			std::cout <<
+				"Fetching '" << m_url <<
+				"'..." << std::endl;
 
 		const char *argv[] = {
 			"git", "clone",
@@ -1034,7 +1053,7 @@ namespace bea {
 			swBinPath.c_str(),
 			swPath.c_str(),
 			qbePath.c_str()
-		}, s_verbose));
+		}, s_verbose && !s_quiet));
 
 		/* QBE to assembly */
 		std::string asmPath = std::format(
@@ -1046,7 +1065,7 @@ namespace bea {
 			"-o",
 			asmPath.c_str(),
 			qbePath.c_str()
-		}, s_verbose));
+		}, s_verbose && !s_quiet));
 
 		/* Assembly to object */
 		std::string objPath = std::format(
@@ -1061,8 +1080,11 @@ namespace bea {
 		if (m_target == Target::Debug)
 			asmArguments.push_back("-g");
 
-		BEA_OK(None, runProcess(std::move(asmArguments), s_verbose));
-		if (s_verbose) std::cout << std::endl;
+		BEA_OK(None, runProcess(
+			std::move(asmArguments),
+			s_verbose && !s_quiet
+		));
+		if (s_verbose && !s_quiet) std::cout << std::endl;
 
 		return Result<None>();
 	}

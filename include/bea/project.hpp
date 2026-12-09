@@ -95,6 +95,7 @@ namespace bea {
 		static std::string s_globalPath;
 		static bool s_verbose;
 		static bool s_buildAll;
+		static bool s_quiet;
 
 		const std::string& getPath() const { return m_path; }
 		const std::string& getURL() const { return m_url; }
