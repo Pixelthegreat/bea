@@ -13,7 +13,7 @@ use std::runtime as rt
  * @desc Like List, Array tightly packs the elements in\
  * memory.
  */
-class Array<T> {
+pub class Array<T> {
 	size: Int
 	pointer: Int
 	dataType: Int
@@ -43,7 +43,7 @@ class Array<T> {
 /*
  * @brief Array view / slice
  */
-class View<T> {
+pub class View<T> {
 	pub container: Array<T>
 	pub start: Int
 	pub end: Int

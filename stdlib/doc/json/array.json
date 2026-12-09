@@ -1,5 +1,89 @@
 {
 	"classes": {
+		"std::array::Array": {
+			"signature": "class std::array::Array<T>",
+			"briefDescription": "Fixed size array",
+			"description": "Like List, Array tightly packs the elements in memory.",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"init#0": {
+					"signature": "func init(size: Int) -> std::none::None",
+					"briefDescription": "Initialize array",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"size": {
+							"type": "Int",
+							"description": "The size of the array"
+						}
+					},
+					"returns": {
+						"type": "None",
+						"description": ""
+					}
+				},
+				"getSize#0": {
+					"signature": "func getSize() -> Int",
+					"briefDescription": "Get the array size",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "Int",
+						"description": ""
+					}
+				}
+			},
+			"implementations": [
+				"std::operator::Index<Int, T>"
+			]
+		},
+		"std::array::View": {
+			"signature": "class std::array::View<T>",
+			"briefDescription": "Array view / slice",
+			"description": "",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"init#0": {
+					"signature": "func init(container: std::array::Array<T>, start: Int) -> std::none::None",
+					"briefDescription": "Initialize with start value",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				},
+				"init#1": {
+					"signature": "func init(container: std::array::Array<T>, start: Int, end: Int) -> std::none::None",
+					"briefDescription": "Initialize with start and end values",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				}
+			},
+			"implementations": [
+				"std::operator::Index<Int, T>"
+			]
+		}
 	},
 	"functions": {
 	},
