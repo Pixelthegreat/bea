@@ -1,0 +1,18 @@
+/*
+ * Copyright 2026, Elliot Kohlmyer
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+module hash
+
+/*
+ * @brief Hashable object
+ */
+pub abstract class Hashable {
+	/*
+	 * @brief Get hash of object
+	 *
+	 * @returns U32
+	 */
+	pub abstract func hashOf() -> U32
+}

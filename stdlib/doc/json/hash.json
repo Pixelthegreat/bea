@@ -1,0 +1,34 @@
+{
+	"classes": {
+		"std::hash::Hashable": {
+			"signature": "abstract class std::hash::Hashable",
+			"briefDescription": "Hashable object",
+			"description": "",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"hashOf#0": {
+					"signature": "abstract func hashOf() -> U32",
+					"briefDescription": "Get hash of object",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "U32",
+						"description": ""
+					}
+				}
+			},
+			"implementations": [
+			]
+		}
+	},
+	"functions": {
+	},
+	"globals": {
+	}
+}

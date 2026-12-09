@@ -117,6 +117,12 @@ typedef struct String {
 	uint64_t length;
 } __attribute__((packed)) String;
 
+typedef struct StringIterator {
+	Object _base;
+	String *string;
+	Int position;
+} __attribute__((packed)) StringIterator;
+
 /*
  * Array object
  */
@@ -126,6 +132,22 @@ typedef struct Array {
 	void *pointer;
 	uint64_t dataType;
 } __attribute__((packed)) Array;
+
+/*
+ * Map object
+ */
+typedef struct MapEntry {
+	Any value;
+	Object *key;
+	uint32_t hash;
+} __attribute__((packed)) MapEntry;
+
+typedef struct Map {
+	Object _base;
+	uint64_t count, capacity;
+	uint64_t loadFactor;
+	MapEntry *entries;
+} __attribute__((packed)) Map;
 
 /*
  * Common utility functions

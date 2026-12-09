@@ -37,6 +37,8 @@ namespace bea {
 		virtual Result<None> visitReturnStatement(ReturnStatementNode& node) override;
 
 		virtual Result<None> visitLetStatement(LetStatementNode& node) override;
+
+		virtual Result<None> visitFuncExprStatement(FuncExprStatementNode& node) override;
 	private:
 		Context& m_context;
 

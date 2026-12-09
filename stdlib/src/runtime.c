@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
+#include <locale.h>
 #include <signal.h>
 #include <bea/runtime.h>
 
@@ -248,6 +249,7 @@ extern uint64_t __std__main(uint64_t (*proc_main)(void)) {
 int main() {
 
 	signal(SIGSEGV, sigh_segv);
+	setlocale(LC_ALL, "en_US.UTF-8");
 
 	return (int)____beainit();
 }

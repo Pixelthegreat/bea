@@ -12,6 +12,7 @@ pub class String {
 	pointer: Int
 	mode: Int
 	length: Int
+	hash: U32
 
 	/*
 	 * @brief Construct empty string
@@ -23,14 +24,116 @@ pub class String {
 	/*
 	 * @brief Get length of string
 	 *
+	 * @desc Note that the length returned is the\
+	 * length in bytes, not the length in Unicode\
+	 * characters.
+	 *
 	 * @returns Int
 	 */
 	pub func getLength() -> Int => this.length
 
+	/*
+	 * @brief Get byte iterator
+	 *
+	 * @returns Iterator
+	 */
+	pub func bytes() -> ByteIterator =>
+		new ByteIterator(this)
+
+	/*
+	 * @brief Recalculate hash
+	 *
+	 * @returns None
+	 */
+	func recalculateHash() {
+
+		if not this.length {
+			return None
+		}
+		this.hash = 0
+		let i = 0
+
+		while i < this.length-1 {
+
+			this.hash += \
+				(this[i] as Int) * \
+				std::math::pow(31, this.length-i-1)
+			i++
+		}
+		this.hash += this[this.length-1]
+	}
+
+	/*
+	 * Implementations
+	 */
 	impl Add {
 		func add(other: Add) -> Add #hollow
 	}
 	impl True {
 		func isTrue() -> Boolean #hollow
+	}
+	impl Index<Int, U8> {
+		func get(key: Int) -> U8 #hollow
+		func set(key: Int, value: U8) -> U8 {
+			std::runtime::assertOutOfBounds(0, 0, 0)
+		}
+	}
+	impl Iterable<U32> {
+		func iterator() -> Iterator<U32> =>
+			new StringIterator(this)
+	}
+	impl std::hash::Hashable {
+		func hashOf() -> U32 {
+
+			if this.hash {
+				return this.hash
+			} elif not this.length {
+				return 0
+			}
+			this.recalculateHash()
+			return this.hash
+		}
+	}
+}
+
+/*
+ * @brief UTF-8 string iterator
+ */
+pub class StringIterator {
+	string: String
+	position: Int
+
+	/*
+	 * @brief Initialize iterator
+	 */
+	pub func init(string: String)!
+
+	impl Iterable<U32> {
+		func iterator() -> Iterator<U32> => this
+	}
+	impl Iterator<U32> {
+		func next() -> U32 #hollow
+		func isAtEnd() -> Boolean #hollow
+	}
+}
+
+/*
+ * @brief Byte string iterator
+ */
+pub class ByteIterator {
+	string: String
+	position: Int
+
+	/*
+	 * @brief Initialize iterator
+	 */
+	pub func init(string: String)!
+
+	impl Iterable<U8> {
+		func iterator() -> Iterator<U8> => this
+	}
+	impl Iterator<U8> {
+		func next() -> U8 #hollow
+		func isAtEnd() -> Boolean #hollow
 	}
 }

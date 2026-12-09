@@ -1,0 +1,16 @@
+module main
+
+pub func main() -> Int {
+
+	let map = new Map<Int>()
+
+	map["A"] = 1
+	map["C"] = 2
+	map["E"] = 131072
+
+	if map["A"] == map["C"] {
+		return 1
+	} elif map["E"] != 131072 {
+		return 2
+	}
+}

@@ -1,5 +1,5 @@
 #!/bin/sh
-tests=arrayview
+tests="arrayview iterator map"
 
 i=0
 for test in $tests; do
@@ -12,7 +12,7 @@ for test in $tests; do
 	if [ $error -ne 0 ]; then
 		echo "\e[31mTest $i '$test' failed (code $error)\e[39m"
 	else
-		echo "\e[32mTest $i '$test' succeeded"
+		echo "\e[32mTest $i '$test' succeeded\e[39m"
 	fi
 	i=$((i+1))
 done

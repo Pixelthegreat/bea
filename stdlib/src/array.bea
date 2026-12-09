@@ -10,8 +10,8 @@ use std::runtime as rt
 /*
  * @brief Fixed size array
  *
- * @desc Like List, Array tightly packs the elements in\
- * memory.
+ * @desc Like lists, arrays tightly packs the elements\
+ * in memory.
  */
 pub class Array<T> {
 	size: Int

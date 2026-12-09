@@ -1,0 +1,9 @@
+module main
+
+use std::runtime as rt
+use std::hash::Hashable
+
+pub func main() {
+
+	rt::println(("Hello, world!" as Hashable).hashOf())
+}

@@ -691,6 +691,27 @@ checkRightType:
 		return Mode::Nothing;
 	}
 
+	/* Visit "func" statement with expression body */
+	Result<None> ImplicitExpander::visitFuncExprStatement(FuncExprStatementNode& node) {
+
+		Node *returnTypeNode = node.m_returnTypeNode.get();
+		Node& rBodyNode = *node.m_bodyNode;
+
+		if (node.m_returnTypeNode)
+			node.m_returnTypeNode = getReplacement(
+				std::move(node.m_returnTypeNode),
+				BEA_OK(None, visit(*returnTypeNode))
+			);
+		node.m_bodyNode = BEA_OK(None, makeExplicitCast(
+			*returnTypeNode->m_atom.type,
+			getReplacement(
+				std::move(node.m_bodyNode),
+				BEA_OK(None, visit(rBodyNode))
+			)
+		));
+		return Mode::Nothing;
+	}
+
 	/* Make explicit cast of node */
 	Result<std::unique_ptr<Node>> ImplicitExpander::makeExplicitCast(
 		const TypeID& typeID,

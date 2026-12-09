@@ -1,0 +1,29 @@
+{
+	"classes": {
+	},
+	"functions": {
+		"std::math::pow#0": {
+			"signature": "func std::math::pow(x: Int, y: Int) -> Int",
+			"briefDescription": "Raise integer to a power",
+			"description": "",
+			"genericParameters": {
+			},
+			"parameters": {
+				"x": {
+					"type": "Int",
+					"description": "The value to raise"
+				},
+				"y": {
+					"type": "Int",
+					"description": "The value to raise by"
+				}
+			},
+			"returns": {
+				"type": "Int",
+				"description": ""
+			}
+		}
+	},
+	"globals": {
+	}
+}

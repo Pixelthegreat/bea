@@ -41,6 +41,14 @@ namespace bea {
 				advance();
 			}
 
+			/* "\" */
+			else if (m_cc == '\\') {
+
+				advance();
+				if (m_cc == '\n')
+					advance();
+			}
+
 			/* Comment or "/" */
 			else if (m_cc == '/') {
 

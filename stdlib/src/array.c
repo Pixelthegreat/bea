@@ -48,6 +48,7 @@ extern Any *std__array__Array____9029f9bc__get__0(
 
 		__return->type = 0;
 		__return->value = 0;
+		__std__delete(object);
 		return __return;
 	}
 	__return->type = array->dataType;
@@ -69,6 +70,7 @@ extern Any *std__array__Array____9029f9bc__get__0(
 				*((uint64_t *)array->pointer + key);
 			break;
 	}
+	__std__delete(object);
 	return __return;
 }
 
@@ -119,5 +121,7 @@ extern Any *std__array__Array____9029f9bc__set__0(
 			break;
 	}
 	*__return = *value;
+
+	__std__delete(object);
 	return __return;
 }

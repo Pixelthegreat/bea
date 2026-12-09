@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 #include <bea/runtime.h>
 
 #define StringClass std__string__String____class
@@ -74,5 +75,110 @@ extern Boolean std__string__String____cc7dddf5__isTrue__0(Object *object) {
 	Boolean value = ((String *)object->root)->length > 0;
 	__std__delete(object);
 
+	return value;
+}
+
+/* get value from string */
+extern Any *std__string__String____75154109__get__0(
+	Any *__return, Object *object, Any *key__param
+) {
+	String *string = (String *)object->root;
+
+	__return->type = BaseTypeU8;
+	__return->value = 0;
+
+	Int key = *(Int *)&key__param->value;
+	if (key < 0 || key >= (Int)string->length)
+		__std__panic(
+			"Out of bounds string access "
+			"(Index %lld, Range 0-%llu)",
+			key, string->length
+		);
+	if (string->pointer)
+		*(uint8_t *)&__return->value = string->pointer[key];
+	__std__delete(object);
+	return __return;
+}
+
+/* get next character from iterator */
+extern Any *std__string__StringIterator____5cfa6647__next__0(
+	Any *__return, Object *object
+) {
+	StringIterator *iterator = (StringIterator *)object->root;
+	String *string = iterator->string;
+
+	__return->type = BaseTypeU32;
+	__return->value = 0;
+
+	if (!string->pointer ||
+	    !string->pointer[iterator->position]) {
+
+		__std__delete(object);
+		return __return;
+	}
+	wchar_t wc = 0;
+	int bytes = mbtowc(
+		&wc,
+		string->pointer+iterator->position,
+		MB_LEN_MAX
+	);
+	if (bytes >= 1) iterator->position += (Int)bytes;
+
+	__return->value = (uint32_t)wc;
+	__std__delete(object);
+
+	return __return;
+}
+
+/* check if we are at end of iterator */
+extern Boolean std__string__StringIterator____5cfa6647__isAtEnd__0(
+	Object *object
+) {
+	StringIterator *iterator = (StringIterator *)object->root;
+	String *string = iterator->string;
+
+	Boolean value =
+		!string->pointer ||
+		!string->pointer[iterator->position];
+
+	__std__delete(object);
+	return value;
+}
+
+/* get next byte from iterator */
+extern Any *std__string__ByteIterator____348c357e__next__0(
+	Any *__return, Object *object
+) {
+	StringIterator *iterator = (StringIterator *)object->root;
+	String *string = iterator->string;
+
+	__return->type = BaseTypeU32;
+	__return->value = 0;
+
+	if (!string->pointer ||
+	    !string->pointer[iterator->position]) {
+
+		__std__delete(object);
+		return __return;
+	}
+	*(uint8_t *)&__return->value =
+		string->pointer[iterator->position++];
+	__std__delete(object);
+
+	return __return;
+}
+
+/* check if we are at end of iterator */
+extern Boolean std__string__ByteIterator____348c357e__isAtEnd__0(
+	Object *object
+) {
+	StringIterator *iterator = (StringIterator *)object->root;
+	String *string = iterator->string;
+
+	Boolean value =
+		!string->pointer ||
+		!string->pointer[iterator->position];
+
+	__std__delete(object);
 	return value;
 }

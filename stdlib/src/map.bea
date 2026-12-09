@@ -4,3 +4,34 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 module map
+
+/*
+ * @brief Hash map
+ *
+ * @desc Unlike lists and arrays, maps do not\
+ * tightly pack their entries.
+ */
+pub class Map<T> {
+	count: Int
+	capacity: Int
+	loadFactor: Int
+	pointer: Int
+
+	/*
+	 * @brief Initialize map
+	 *
+	 * @returns None
+	 */
+	pub func init() #hollow
+
+	impl Index<std::hash::Hashable, T> {
+		func get(key: std::hash::Hashable) -> T #hollow
+		func set(key: std::hash::Hashable, value: T) ->T #hollow
+	}
+	impl Index<String, T> {
+		func get(key: String) -> T =>
+			this[key as std::hash::Hashable]
+		func set(key: String, value: T) ->T =>
+			this[key as std::hash::Hashable] = value
+	}
+}

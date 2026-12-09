@@ -326,6 +326,14 @@ namespace bea {
 	}
 
 	/* Initialize base types */
+#define BASE_TYPE(p_name) ({\
+			std::unique_ptr<Type> type = std::make_unique<Type>(\
+				BaseType::p_name, #p_name\
+			);\
+			type->external = false;\
+			registerType(#p_name, std::move(type));\
+		})
+
 	void Context::initTypes() {
 
 		std::unique_ptr<Type> intType = std::make_unique<Type>(
@@ -353,6 +361,18 @@ namespace bea {
 		m_booleanType->external = false;
 
 		registerType("Boolean", std::move(booleanType));
+
+		/* Other base types */
+		BASE_TYPE(U8);
+		BASE_TYPE(I8);
+		BASE_TYPE(U16);
+		BASE_TYPE(I16);
+		BASE_TYPE(U32);
+		BASE_TYPE(I32);
+		BASE_TYPE(U64);
+		BASE_TYPE(I64);
+		BASE_TYPE(F32);
+		BASE_TYPE(F64);
 	}
 
 	/* Initialize aliases */

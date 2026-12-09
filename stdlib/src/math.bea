@@ -1,0 +1,16 @@
+/*
+ * Copyright 2026, Elliot Kohlmyer
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+module math
+
+/*
+ * @brief Raise integer to a power
+ *
+ * @param x Int The value to raise
+ * @param y Int The value to raise by
+ *
+ * @returns Int
+ */
+pub func pow(x: Int, y: Int) -> Int #hollow

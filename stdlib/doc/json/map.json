@@ -1,5 +1,33 @@
 {
 	"classes": {
+		"std::map::Map": {
+			"signature": "class std::map::Map<T>",
+			"briefDescription": "Hash map",
+			"description": "Unlike lists and arrays, maps do not tightly pack their entries.",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"init#0": {
+					"signature": "func init() -> std::none::None",
+					"briefDescription": "Initialize map",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "None",
+						"description": ""
+					}
+				}
+			},
+			"implementations": [
+				"std::operator::Index<std::hash::Hashable, T>",
+				"std::operator::Index<std::string::String, T>"
+			]
+		}
 	},
 	"functions": {
 	},
