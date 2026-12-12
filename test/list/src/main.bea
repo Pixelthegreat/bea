@@ -1,0 +1,18 @@
+module main
+
+pub func main() -> Int {
+
+	let list = new List<Int>()
+
+	list.add(1)
+	list.add(2)
+	list.add(3)
+
+	if (list[0] != 1 or list[1] != 2 or list[2] != 3) {
+		return 1
+	}
+	list[2] = 13
+	if (list[2] != 13) {
+		return 2
+	}
+}

@@ -1,5 +1,5 @@
 #!/bin/sh
-tests="arrayview iterator map"
+tests="arrayview io iterator list map"
 
 i=0
 for test in $tests; do

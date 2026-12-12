@@ -1,0 +1,36 @@
+module main
+
+use std::io
+
+pub func main() -> Int {
+
+	let path = "test/io/build/test.txt"
+
+	let resultA = io::openWriter(path)
+	if not resultA.okay {
+		return 1
+	}
+	let fileA = resultA.value
+
+	fileA.write("Hello, world!")
+	fileA.close()
+
+	let array = new Array<U8>(32)
+
+	let resultB = io::openReader(path)
+	if not resultB.okay {
+		return 2
+	}
+	let fileB = resultB.value
+
+	if (fileB as io::Stream).read(array, 32) != 13 { // TODO: Why doesn't this work without the cast?
+		return 3
+	} elif array[1] != 'e' {
+		return 4
+	} elif array[4] != 'o' {
+		return 5
+	} elif array[12] != '!' {
+		return 6
+	}
+	fileB.close()
+}

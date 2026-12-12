@@ -13,6 +13,11 @@ static size_t data_type_sizes[BaseTypeCount] = {
 /* custom array destructor */
 static void dtor(Array *array) {
 
+	if (array->dataType == BaseTypeObject) {
+
+		for (size_t i = 0; i < array->size; i++)
+			__std__decref(*((Object **)array->pointer + i));
+	}
 	if (array->pointer)
 		free(array->pointer);
 	array->pointer = NULL;
@@ -38,11 +43,7 @@ extern Any *std__array__Array____9029f9bc__get__0(
 
 	Int key = *(Int *)&key__param->value;
 	if (key < 0 || key >= (Int)array->size)
-		__std__panic(
-			"Out of bounds array access "
-			"(Index %lld, Range 0-%llu)",
-			key, array->size
-		);
+		__std__panic("Out of bounds array access");
 
 	else if (!array->pointer || !array->dataType) {
 
@@ -82,11 +83,7 @@ extern Any *std__array__Array____9029f9bc__set__0(
 
 	Int key = *(Int *)&key__param->value;
 	if (key < 0 || key >= (Int)array->size)
-		__std__panic(
-			"Out of bounds array access "
-			"(Index %lld, Range 0-%llu)",
-			key, array->size
-		);
+		__std__panic("Out of bounds array access");
 
 	if (!array->dataType)
 		array->dataType = value->type;

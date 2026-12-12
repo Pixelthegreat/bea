@@ -158,3 +158,59 @@ extern Any *std__map__Map____01b9d8a6__set__0(
 
 	return __return;
 }
+
+/* check if we are at end of iterator */
+extern Boolean std__map__MapIterator____802c4729__isAtEnd__0(
+	Object *object
+) {
+	MapIterator *iterator = (MapIterator *)object->root;
+	Map *map = iterator->map;
+
+	Boolean value =
+		!map->entries ||
+		iterator->position >= map->capacity;
+
+	__std__delete(object);
+	return value;
+}
+
+/* get next item from iterator */
+extern Object *std__pair__Pair____new0(
+	Any *first__param, Any *second__param
+);
+
+extern Any *std__map__MapIterator____802c4729__next__0(
+	Any *__return, Object *object
+) {
+	MapIterator *iterator = (MapIterator *)object->root;
+	Map *map = iterator->map;
+
+	while (iterator->position < map->capacity &&
+	       !map->entries[iterator->position].key)
+		iterator->position++;
+
+	if (iterator->position >= map->capacity) {
+
+		__return->type = 0;
+		__return->value = 0;
+		__std__delete(object);
+		return __return;
+	}
+	MapEntry *entry = map->entries+iterator->position++;
+
+	Any key__param = {
+		.type = BaseTypeObject,
+	};
+	*(Object **)&key__param.value = entry->key;
+
+	__return->type = BaseTypeObject;
+	*(Object **)&__return->value = std__pair__Pair____new0(
+		&key__param, &entry->value
+	);
+	while (iterator->position < map->capacity &&
+	       !map->entries[iterator->position].key)
+		iterator->position++;
+
+	__std__delete(object);
+	return __return;
+}

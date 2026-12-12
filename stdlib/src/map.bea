@@ -34,4 +34,26 @@ pub class Map<T> {
 		func set(key: String, value: T) ->T =>
 			this[key as std::hash::Hashable] = value
 	}
+	impl Iterable<Pair<std::hash::Hashable, T>> {
+		func iterator() -> Iterator<Pair<std::hash::Hashable, T>> =>
+			new MapIterator<T>(this)
+	}
+}
+
+/*
+ * @brief Hash map iterator
+ */
+pub class MapIterator<T> {
+	map: Map<T>
+	position: Int
+
+	/*
+	 * @brief Initialize map iterator
+	 */
+	pub func init(map: Map<T>)!
+
+	impl Iterator<Pair<std::hash::Hashable, T>> {
+		func isAtEnd() -> Boolean #hollow
+		func next() -> Pair<std::hash::Hashable, T> #hollow
+	}
 }

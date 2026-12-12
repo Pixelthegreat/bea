@@ -1,8 +1,375 @@
 {
 	"classes": {
+		"std::io::Stream": {
+			"signature": "abstract class std::io::Stream",
+			"briefDescription": "Generic input / output stream object",
+			"description": "Other interfaces should prefer interacting",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"write#0": {
+					"signature": "abstract func write(data: std::array::Array<U8>, count: Int) -> Int",
+					"briefDescription": "Write bytes",
+					"description": "This should attempt to write the whole of the array.",
+					"genericParameters": {
+					},
+					"parameters": {
+						"data": {
+							"type": "Array<U8>",
+							"description": "The bytes to write"
+						},
+						"count": {
+							"type": "Int",
+							"description": "The number of bytes to write"
+						}
+					},
+					"returns": {
+						"type": "Int",
+						"description": "The number of bytes written"
+					}
+				},
+				"read#0": {
+					"signature": "abstract func read(data: std::array::Array<U8>, count: Int) -> Int",
+					"briefDescription": "Read bytes",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"data": {
+							"type": "Array<U8>",
+							"description": "The array to read to"
+						},
+						"count": {
+							"type": "Int",
+							"description": "The number of bytes to read"
+						}
+					},
+					"returns": {
+						"type": "Int",
+						"description": "The number of bytes read"
+					}
+				},
+				"isAtEnd#0": {
+					"signature": "abstract func isAtEnd() -> Boolean",
+					"briefDescription": "Check if stream is at end",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "Boolean",
+						"description": ""
+					}
+				},
+				"write#1": {
+					"signature": "func write(data: std::string::String) -> Int",
+					"briefDescription": "Write string data",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"data": {
+							"type": "String",
+							"description": "The string to write"
+						}
+					},
+					"returns": {
+						"type": "Int",
+						"description": "The number of bytes written"
+					}
+				}
+			},
+			"implementations": [
+			]
+		},
+		"std::io::FileReader": {
+			"signature": "class std::io::FileReader",
+			"briefDescription": "File reader object",
+			"description": "Please do not instantiate file readers and writers directly. Instead, use the openReader and openWriter functions provided by this module.",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"init#0": {
+					"signature": "func init(path: std::string::String) -> std::none::None",
+					"briefDescription": "Initialize file reader",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				},
+				"hasError#0": {
+					"signature": "func hasError() -> Boolean",
+					"briefDescription": "",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"Check": {
+							"type": "if",
+							"description": "reader has error"
+						}
+					},
+					"returns": {
+						"type": "Boolean",
+						"description": ""
+					}
+				},
+				"getError#0": {
+					"signature": "func getError() -> std::result::Error",
+					"briefDescription": "",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"Get": {
+							"type": "error@returns",
+							"description": "Error"
+						}
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				},
+				"read#0": {
+					"signature": "func read(data: std::array::Array<U8>, count: Int) -> Int",
+					"briefDescription": "Read bytes",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"data": {
+							"type": "Array<U8>",
+							"description": "The array to read to"
+						},
+						"count": {
+							"type": "Int",
+							"description": "The number of bytes to read"
+						}
+					},
+					"returns": {
+						"type": "Int",
+						"description": "The number of bytes read"
+					}
+				},
+				"isAtEnd#0": {
+					"signature": "func isAtEnd() -> Boolean",
+					"briefDescription": "Check if reader is at end",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "Boolean",
+						"description": ""
+					}
+				},
+				"close#0": {
+					"signature": "func close() -> std::none::None",
+					"briefDescription": "Close file reader",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				}
+			},
+			"implementations": [
+				"std::io::Stream"
+			]
+		},
+		"std::io::FileWriter": {
+			"signature": "class std::io::FileWriter",
+			"briefDescription": "File writer object",
+			"description": "Please do not instantiate file readers and writers directly. Instead, use the openReader and openWriter functions provided by this module.",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"init#0": {
+					"signature": "func init(path: std::string::String) -> std::none::None",
+					"briefDescription": "Initialize file writer",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				},
+				"hasError#0": {
+					"signature": "func hasError() -> Boolean",
+					"briefDescription": "",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"Check": {
+							"type": "if",
+							"description": "writer has error"
+						}
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				},
+				"getError#0": {
+					"signature": "func getError() -> std::result::Error",
+					"briefDescription": "",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				},
+				"write#0": {
+					"signature": "func write(data: std::array::Array<U8>, count: Int) -> Int",
+					"briefDescription": "Write bytes",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"data": {
+							"type": "Array<U8>",
+							"description": "The array to write from"
+						},
+						"count": {
+							"type": "Int",
+							"description": "The number of bytes to write"
+						}
+					},
+					"returns": {
+						"type": "Int",
+						"description": "The number of bytes written"
+					}
+				},
+				"write#1": {
+					"signature": "func write(data: std::string::String) -> Int",
+					"briefDescription": "Write string data",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"data": {
+							"type": "String",
+							"description": "The string to write"
+						}
+					},
+					"returns": {
+						"type": "Int",
+						"description": "The number of bytes written"
+					}
+				},
+				"close#0": {
+					"signature": "func close() -> std::none::None",
+					"briefDescription": "Close file writer",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				}
+			},
+			"implementations": [
+				"std::io::Stream"
+			]
+		}
 	},
 	"functions": {
+		"std::io::openReader#0": {
+			"signature": "func std::io::openReader(path: std::string::String) -> std::result::Result<std::io::FileReader>",
+			"briefDescription": "Open file reader",
+			"description": "",
+			"genericParameters": {
+			},
+			"parameters": {
+				"path": {
+					"type": "String",
+					"description": "The path of the file to open"
+				}
+			},
+			"returns": {
+				"type": "Result<FileReader>",
+				"description": ""
+			}
+		},
+		"std::io::openWriter#0": {
+			"signature": "func std::io::openWriter(path: std::string::String) -> std::result::Result<std::io::FileWriter>",
+			"briefDescription": "Open file writer",
+			"description": "",
+			"genericParameters": {
+			},
+			"parameters": {
+				"path": {
+					"type": "String",
+					"description": "The path of the file to open"
+				}
+			},
+			"returns": {
+				"type": "Result<FileWriter>",
+				"description": ""
+			}
+		},
+		"std::io::println#0": {
+			"signature": "func std::io::println(value: std::string::String) -> std::none::None",
+			"briefDescription": "Print a string to standard output with a newline",
+			"description": "",
+			"genericParameters": {
+			},
+			"parameters": {
+				"value": {
+					"type": "String",
+					"description": "The string to print"
+				}
+			},
+			"returns": {
+				"type": "None",
+				"description": ""
+			}
+		}
 	},
 	"globals": {
+		"std::io::stdin": {
+			"type": "std::io::Stream",
+			"briefDescription": "The standard input stream",
+			"description": ""
+		},
+		"std::io::stdout": {
+			"type": "std::io::Stream",
+			"briefDescription": "The standard output stream",
+			"description": ""
+		},
+		"std::io::stderr": {
+			"type": "std::io::Stream",
+			"briefDescription": "The standard error output stream",
+			"description": ""
+		}
 	}
 }

@@ -1094,9 +1094,11 @@ checkRightType:
 			)
 		);
 		VariableInfo& itemVariable = frame.m_values[node.m_name];
-		itemVariable.type = registerTypeID(
-			std::make_unique<TypeID>(*typeID)
-		);
+		itemVariable.type = registerTypeID(substituteTypes(
+			*typeID,
+			type->object.genericParameters,
+			node.m_iterableNode->m_atom.type->generics
+		));
 		itemVariable.scopeID = m_context.m_frames.size()-1;
 
 		node.m_atom.type = registerTypeID(

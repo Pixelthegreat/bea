@@ -5,17 +5,9 @@
  */
 module main
 
-use std::runtime as rt
+use std::io
 
-func doStuff() -> Result<None> {
+pub func main() {
 
-	rt::println(new Result<Int>(new Error("Hello, world!"))?)
-}
-
-pub func main() -> Result<None> {
-
-	let result = doStuff()
-	if not result.okay {
-		rt::println("\e[31mError\e[39m: " + result.error.message)
-	}
+	io::println("Hello, world!")
 }

@@ -1,0 +1,68 @@
+{
+	"classes": {
+		"std::pair::Pair": {
+			"signature": "class std::pair::Pair<T, U>",
+			"briefDescription": "Pair of items",
+			"description": "Pairs are intended to be immutable, hence why direct access to the fields is not allowed.",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"init#0": {
+					"signature": "func init(first: T, second: U) -> std::none::None",
+					"briefDescription": "Initialize pair",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"first": {
+							"type": "T",
+							"description": "The first value"
+						},
+						"second": {
+							"type": "T",
+							"description": "The second value"
+						}
+					},
+					"returns": {
+						"type": "None",
+						"description": ""
+					}
+				},
+				"getFirst#0": {
+					"signature": "static func getFirst() -> T",
+					"briefDescription": "Get the first value",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "T",
+						"description": ""
+					}
+				},
+				"getSecond#0": {
+					"signature": "static func getSecond() -> U",
+					"briefDescription": "Get the second value",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "U",
+						"description": ""
+					}
+				}
+			},
+			"implementations": [
+			]
+		}
+	},
+	"functions": {
+	},
+	"globals": {
+	}
+}

@@ -35,12 +35,58 @@
 						}
 					},
 					"returns": {
-						"type": "",
+						"type": "None",
+						"description": ""
+					}
+				},
+				"getLength#0": {
+					"signature": "func getLength() -> Int",
+					"briefDescription": "Get length of list",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "Int",
 						"description": ""
 					}
 				}
 			},
 			"implementations": [
+				"std::operator::Index<Int, T>",
+				"std::iterator::Iterable<T>"
+			]
+		},
+		"std::list::ListIterator": {
+			"signature": "class std::list::ListIterator<T>",
+			"briefDescription": "List item iterator",
+			"description": "",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"init#0": {
+					"signature": "func init(list: std::list::List<T>) -> std::none::None",
+					"briefDescription": "Initialize iterator",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+						"The": {
+							"type": "list",
+							"description": "to iterate"
+						}
+					},
+					"returns": {
+						"type": "None",
+						"description": ""
+					}
+				}
+			},
+			"implementations": [
+				"std::iterator::Iterator<T>"
 			]
 		}
 	},

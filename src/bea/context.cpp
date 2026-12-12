@@ -413,6 +413,9 @@ namespace bea {
 			m_aliases["True"] = {"std", "operator", "True"};
 			m_aliases["Index"] = {"std", "operator", "Index"};
 		}
+		if (!m_sourcePath.ends_with("stdlib/src/pair.bea"))
+			m_aliases["Pair"] = {"std", "pair", "Pair"};
+
 		if (!m_sourcePath.ends_with("stdlib/src/range.bea"))
 			m_aliases["Range"] = {"std", "range", "Range"};
 

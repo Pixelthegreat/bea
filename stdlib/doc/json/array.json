@@ -3,7 +3,7 @@
 		"std::array::Array": {
 			"signature": "class std::array::Array<T>",
 			"briefDescription": "Fixed size array",
-			"description": "Like List, Array tightly packs the elements in memory.",
+			"description": "Like lists, arrays tightly packs the elements in memory.",
 			"genericParameters": {
 			},
 			"fields": {
@@ -27,7 +27,7 @@
 					}
 				},
 				"getSize#0": {
-					"signature": "static func getSize() -> Int",
+					"signature": "func getSize() -> Int",
 					"briefDescription": "Get the array size",
 					"description": "",
 					"genericParameters": {

@@ -134,6 +134,17 @@ typedef struct Array {
 } __attribute__((packed)) Array;
 
 /*
+ * List object
+ */
+typedef struct List {
+	Object _base;
+	void *pointer;
+	size_t length;
+	size_t capacity;
+	uint64_t dataType;
+} __attribute__((packed)) List;
+
+/*
  * Map object
  */
 typedef struct MapEntry {
@@ -148,6 +159,21 @@ typedef struct Map {
 	uint64_t loadFactor;
 	MapEntry *entries;
 } __attribute__((packed)) Map;
+
+typedef struct MapIterator {
+	Object _base;
+	Map *map;
+	Int position;
+} __attribute__((packed)) MapIterator;
+
+/*
+ * File object
+ */
+typedef struct File {
+	Object _base;
+	FILE *fp;
+	Object *error;
+} __attribute__((packed)) File;
 
 /*
  * Common utility functions

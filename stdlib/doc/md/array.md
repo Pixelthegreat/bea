@@ -20,7 +20,7 @@ _Implements:_
 
 Brief: Fixed size array
 
-Like List, Array tightly packs the elements in memory.
+Like lists, arrays tightly packs the elements in memory.
 
 ---
 
@@ -40,7 +40,7 @@ _Returns:_
 
 #### `std::array::Array::getSize` \(0\)
 ```bea
-static func getSize() -> Int
+func getSize() -> Int
 ```
 Brief: Get the array size
 

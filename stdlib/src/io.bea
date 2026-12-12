@@ -4,3 +4,224 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 module io
+
+/*
+ * @brief Generic input / output stream object
+ *
+ * @desc Other interfaces should prefer interacting
+ * with this over File, as it is intended to be used as
+ * the primary I/O abstraction layer. All functions are
+ * optional to implement.
+ */
+pub abstract class Stream {
+	/*
+	 * @brief Write bytes
+	 *
+	 * @desc This should attempt to write the whole\
+	 * of the array.
+	 *
+	 * @param data Array<U8> The bytes to write
+	 * @param count Int The number of bytes to write
+	 *
+	 * @returns Int The number of bytes written
+	 */
+	pub abstract func write(data: Array<U8>, count: Int) -> Int!
+	/*
+	 * @brief Read bytes
+	 *
+	 * @param data Array<U8> The array to read to
+	 * @param count Int The number of bytes to read
+	 *
+	 * @returns Int The number of bytes read
+	 */
+	pub abstract func read(data: Array<U8>, count: Int) -> Int!
+	/*
+	 * @brief Check if stream is at end
+	 *
+	 * @returns Boolean
+	 */
+	pub abstract func isAtEnd() -> Boolean!
+	/*
+	 * @brief Write string data
+	 *
+	 * @param data String The string to write
+	 *
+	 * @returns Int The number of bytes written
+	 */
+	pub func write(data: String) -> Int #hollow
+}
+
+/*
+ * @brief File reader object
+ *
+ * @desc Please do not instantiate file readers and\
+ * writers directly. Instead, use the openReader and\
+ * openWriter functions provided by this module.
+ *
+ * TODO: Seeking
+ */
+pub class FileReader {
+	pointer: Int
+	error: Error
+
+	/*
+	 * @brief Initialize file reader
+	 */
+	pub func init(path: String) #hollow
+	/*
+	 * @param Check if reader has error
+	 *
+	 * @returns Boolean
+	 */
+	pub func hasError() -> Boolean #hollow
+	/*
+	 * @param Get error
+	 *
+	 * @returns Error
+	 */
+	pub func getError() -> Error => this.error
+	/*
+	 * @brief Read bytes
+	 *
+	 * @param data Array<U8> The array to read to
+	 * @param count Int The number of bytes to read
+	 *
+	 * @returns Int The number of bytes read
+	 */
+	pub func read(data: Array<U8>, count: Int) -> Int #hollow
+	/*
+	 * @brief Check if reader is at end
+	 *
+	 * @returns Boolean
+	 */
+	pub func isAtEnd() -> Boolean #hollow
+	/*
+	 * @brief Close file reader
+ 	 */
+	pub func close() #hollow
+
+	impl Stream {
+		func read(data: Array<U8>, count: Int) -> Int =>
+			this.read(data, count)
+		func isAtEnd() -> Boolean =>
+			this.isAtEnd()
+	}
+}
+
+/*
+ * @brief File writer object
+ *
+ * @desc Please do not instantiate file readers and\
+ * writers directly. Instead, use the openReader and\
+ * openWriter functions provided by this module.
+ */
+pub class FileWriter {
+	pointer: Int
+	error: Error
+
+	/*
+	 * @brief Initialize file writer
+	 */
+	pub func init(path: String) #hollow
+	/*
+	 * @param Check if writer has error
+	 */
+	pub func hasError() -> Boolean #hollow
+	/*
+	 * Get error
+	 */
+	pub func getError() -> Error => this.error
+	/*
+	 * @brief Write bytes
+	 *
+	 * @param data Array<U8> The array to write from
+	 * @param count Int The number of bytes to write
+	 *
+	 * @returns Int The number of bytes written
+	 */
+	pub func write(data: Array<U8>, count: Int) -> Int #hollow
+	/*
+	 * @brief Write string data
+	 *
+	 * @param data String The string to write
+	 *
+	 * @returns Int The number of bytes written
+	 */
+	pub func write(data: String) -> Int => (this as Stream).write(data)
+	/*
+	 * @brief Close file writer
+	 */
+	pub func close() #hollow
+
+	impl Stream {
+		func write(data: Array<U8>, count: Int) -> Int =>
+			this.write(data, count)
+	}
+}
+
+/*
+ * @brief Open file reader
+ *
+ * @param path String The path of the file to open
+ *
+ * @returns Result<FileReader>
+ */
+pub func openReader(path: String) -> Result<FileReader> {
+
+	let reader = new FileReader(path)
+	if reader.hasError() {
+		return reader.getError()
+	}
+	return reader
+}
+
+/*
+ * @brief Open file writer
+ *
+ * @param path String The path of the file to open
+ *
+ * @returns Result<FileWriter>
+ */
+pub func openWriter(path: String) -> Result<FileWriter> {
+
+	let writer = new FileWriter(path)
+	if writer.hasError() {
+		return writer.getError()
+	}
+	return writer
+}
+
+/*
+ * @brief Get an internal file object from an ID
+ *
+ * @param id Int The file identifier
+ *
+ * @returns Stream
+ */
+func getSystemFile(id: Int) -> Stream #hollow
+
+/*
+ * @brief The standard input stream
+ */
+pub let stdin: Stream = getSystemFile(0)
+/*
+ * @brief The standard output stream
+ */
+pub let stdout: Stream = getSystemFile(1)
+/*
+ * @brief The standard error output stream
+ */
+pub let stderr: Stream = getSystemFile(2)
+
+/*
+ * @brief Print a string to standard output with a newline
+ *
+ * @param value String The string to print
+ *
+ * @returns None
+ */
+pub func println(value: String) {
+
+	stdout.write(value)
+	stdout.write("\n")
+}

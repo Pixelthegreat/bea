@@ -9,16 +9,59 @@ module list
  * @brief List object
  */
 pub class List<T> {
-
+	pointer: Int
+	length: Int
+	capacity: Int
+	dataType: Int
 	/*
 	 * @brief Construct list
 	 */
-	pub func init()!
-
+	pub func init() #hollow
 	/*
 	 * @brief Add item to list
 	 *
 	 * @param item T The item to add
+	 *
+	 * @returns None
 	 */
-	pub func add(item: T)!
+	pub func add(item: T) #hollow
+	/*
+	 * @brief Get length of list
+	 *
+	 * @returns Int
+	 */
+	pub func getLength() -> Int => this.length
+
+	impl Index<Int, T> {
+		func get(key: Int) -> T #hollow
+		func set(key: Int, value: T) -> T #hollow
+	}
+	impl Iterable<T> {
+		func iterator() -> Iterator<T> =>
+			new ListIterator<T>(this)
+	}
+}
+
+/*
+ * @brief List item iterator
+ */
+pub class ListIterator<T> {
+	list: List<T>
+	position: Int
+
+	/*
+	 * @brief Initialize iterator
+	 *
+	 * @param The list to iterate
+	 *
+	 * @returns None
+	 */
+	pub func init(list: List<T>)!
+
+	impl Iterator<T> {
+		func isAtEnd() -> Boolean =>
+			this.position >= this.list.getLength()
+		func next() -> T =>
+			this.list[this.position++]
+	}
 }

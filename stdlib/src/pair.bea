@@ -1,0 +1,41 @@
+/*
+ * Copyright 2026, Elliot Kohlmyer
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+module pair
+
+/*
+ * @brief Pair of items
+ *
+ * @desc Pairs are intended to be immutable, hence why\
+ * direct access to the fields is not allowed.
+ */
+pub class Pair<T, U> {
+	first: T
+	second: U
+
+	/*
+	 * @brief Initialize pair
+	 *
+	 * @param first T The first value
+	 * @param second T The second value
+	 *
+	 * @returns None
+	 */
+	pub func init(first: T, second: U)!
+
+	/*
+	 * @brief Get the first value
+	 *
+	 * @returns T
+	 */
+	pub func getFirst() -> T => this.first
+
+	/*
+	 * @brief Get the second value
+	 *
+	 * @returns U
+	 */
+	pub func getSecond() -> U => this.second
+}

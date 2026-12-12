@@ -133,7 +133,7 @@ pub class ByteIterator {
 		func iterator() -> Iterator<U8> => this
 	}
 	impl Iterator<U8> {
-		func next() -> U8 #hollow
 		func isAtEnd() -> Boolean #hollow
+		func next() -> U8 #hollow
 	}
 }

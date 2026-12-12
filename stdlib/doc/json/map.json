@@ -25,7 +25,35 @@
 			},
 			"implementations": [
 				"std::operator::Index<std::hash::Hashable, T>",
-				"std::operator::Index<std::string::String, T>"
+				"std::operator::Index<std::string::String, T>",
+				"std::iterator::Iterable<std::pair::Pair<std::hash::Hashable, T>>"
+			]
+		},
+		"std::map::MapIterator": {
+			"signature": "class std::map::MapIterator<T>",
+			"briefDescription": "Hash map iterator",
+			"description": "",
+			"genericParameters": {
+			},
+			"fields": {
+			},
+			"functions": {
+				"init#0": {
+					"signature": "func init(map: std::map::Map<T>) -> std::none::None",
+					"briefDescription": "Initialize map iterator",
+					"description": "",
+					"genericParameters": {
+					},
+					"parameters": {
+					},
+					"returns": {
+						"type": "",
+						"description": ""
+					}
+				}
+			},
+			"implementations": [
+				"std::iterator::Iterator<std::pair::Pair<std::hash::Hashable, T>>"
 			]
 		}
 	},
