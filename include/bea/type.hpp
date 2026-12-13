@@ -196,8 +196,6 @@ namespace bea {
 		std::unique_ptr<TypeID> substitutedType;
 		std::intmax_t substitutedValue;
 		std::string name;
-
-		GenericInfo() {}
 	};
 
 	/*
@@ -208,8 +206,6 @@ namespace bea {
 		OrderedMap<Name, VariableInfo> parameters;
 		std::vector<GenericInfo> genericParameters;
 		std::size_t vtablePosition = 0;
-
-		FunctionType() : genericParameters(0) {}
 	};
 
 	/*
@@ -230,8 +226,6 @@ namespace bea {
 		OrderedMap<Name, VariableInfo> privateMembers;
 		std::vector<ObjectImplementation> implementations;
 		std::unordered_map<Name, std::unique_ptr<Type>> internalTypes;
-
-		ObjectType() : genericParameters(0), internalTypes(0) {}
 	};
 
 	/*

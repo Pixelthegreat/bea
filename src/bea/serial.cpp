@@ -379,13 +379,6 @@ namespace bea {
 	}
 
 	/* Read GRCode::Class */
-#define SYNC_TYPES while (m_types.size() > typeStackEnd) ({\
-			auto& pair = m_types[m_types.size()-1];\
-			type->object.internalTypes[std::move(pair.first)] =\
-				std::move(pair.second);\
-			m_types.pop_back();\
-		})
-
 	std::pair<Name, std::unique_ptr<Type>> GRCodeDeserializer::readClass() {
 
 		m_inClass++;
@@ -425,7 +418,6 @@ namespace bea {
 			type->object.internalTypes[info.name] =
 				std::move(genericType);
 		}
-		SYNC_TYPES;
 
 		/* Read members */
 		for (std::size_t i = 0; i < publicMemberCount; i++) {
@@ -434,7 +426,6 @@ namespace bea {
 			type->object.publicMembers.newEntry(std::move(member.first)) =
 				std::move(member.second);
 		}
-		SYNC_TYPES;
 
 		for (std::size_t i = 0; i < privateMemberCount; i++) {
 
@@ -442,12 +433,10 @@ namespace bea {
 			type->object.privateMembers.newEntry(std::move(member.first)) =
 				std::move(member.second);
 		}
-		SYNC_TYPES;
 
 		/* Read implementations */
 		for (std::size_t i = 0; i < implementationCount; i++)
 			type->object.implementations.emplace_back(readClassImpl());
-		SYNC_TYPES;
 
 		m_inClass--;
 		m_classType = nullptr;
@@ -474,6 +463,7 @@ namespace bea {
 		ObjectImplementation impl = {
 			.type = std::move(typeID),
 		};
+		m_implementation = &impl;
 
 		std::size_t memberCount = (std::size_t)readU16L();
 		for (std::size_t i = 0; i < memberCount; i++) {
@@ -484,6 +474,7 @@ namespace bea {
 			impl.members[std::move(pair.first)] =
 				std::move(pair.second);
 		}
+		m_implementation = nullptr;
 		return std::move(impl);
 	}
 
@@ -519,11 +510,18 @@ namespace bea {
 			name.components[name.components.size()-1],
 			variable.overloadID
 		);
-		std::unique_ptr<Type> uType = std::make_unique<Type>(
-			BaseType::Function, std::move(typeName)
+		std::unique_ptr<Type>& uType =
+			m_implementation?
+			m_implementation->internalTypes[typeName]:
+			m_classType?
+			m_classType->object.internalTypes[typeName]:
+			m_types.emplace_back(typeName, nullptr).second;
+
+		uType = std::make_unique<Type>(
+			BaseType::Function,
+			std::move(typeName)
 		);
 		Type *type = uType.get();
-		m_types.emplace_back(type->name, std::move(uType));
 
 		variable.type = std::make_unique<TypeID>(type->name);
 		variable.type->type = type;

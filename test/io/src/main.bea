@@ -23,7 +23,7 @@ pub func main() -> Int {
 	}
 	let fileB = resultB.value
 
-	if (fileB as io::Stream).read(array, 32) != 13 { // TODO: Why doesn't this work without the cast?
+	if fileB.read(array, 32) != 13 {
 		return 3
 	} elif array[1] != 'e' {
 		return 4
