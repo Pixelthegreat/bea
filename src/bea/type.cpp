@@ -12,20 +12,19 @@ namespace bea {
 	std::ostream& operator<<(std::ostream& stream, BaseType base) {
 
 		switch (base) {
-			using enum BaseType;
-			case U8: return stream << "U8";
-			case I8: return stream << "I8";
-			case U16: return stream << "U16";
-			case I16: return stream << "I16";
-			case U32: return stream << "U32";
-			case I32: return stream << "I32";
-			case U64: return stream << "U64";
-			case I64: return stream << "I64";
-			case F32: return stream << "F32";
-			case F64: return stream << "F64";
-			case Function: return stream << "Function";
-			case Object: return stream << "Object";
-			case Any: return stream << "Any";
+			case BaseType::U8: return stream << "U8";
+			case BaseType::I8: return stream << "I8";
+			case BaseType::U16: return stream << "U16";
+			case BaseType::I16: return stream << "I16";
+			case BaseType::U32: return stream << "U32";
+			case BaseType::I32: return stream << "I32";
+			case BaseType::U64: return stream << "U64";
+			case BaseType::I64: return stream << "I64";
+			case BaseType::F32: return stream << "F32";
+			case BaseType::F64: return stream << "F64";
+			case BaseType::Function: return stream << "Function";
+			case BaseType::Object: return stream << "Object";
+			case BaseType::Any: return stream << "Any";
 		}
 		return stream << "None";
 	}
@@ -34,9 +33,8 @@ namespace bea {
 	std::ostream& operator<<(std::ostream& stream, GenericType type) {
 
 		switch (type) {
-			using enum GenericType;
-			case Type: return stream << "Type";
-			case Int: return stream << "Int";
+			case GenericType::Type: return stream << "Type";
+			case GenericType::Int: return stream << "Int";
 		}
 		return stream;
 	}
@@ -142,6 +140,11 @@ namespace bea {
 	bool operator==(const Name& a, const Name& b) {
 
 		return std::hash<Name>{}(a) == std::hash<Name>{}(b);
+	}
+
+	bool operator!=(const Name& a, const Name& b) {
+
+		return std::hash<Name>{}(a) != std::hash<Name>{}(b);
 	}
 
 	bool operator==(const Name& a, const char *b) {

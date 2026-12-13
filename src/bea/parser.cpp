@@ -67,7 +67,7 @@ namespace bea {
 		if (!m_token->matchKeyword("module"))
 			return Result(
 				m_token->position,
-				std::format("Expected 'module' but got '{}'", m_token->value)
+				fmt::format("Expected 'module' but got '{}'", m_token->value)
 			);
 		node->m_nodes.emplace_back(BEA_OK(NodeP, parseModuleStatement()));
 		skipNewlines();
@@ -147,7 +147,7 @@ namespace bea {
 
 		return Result(
 			m_token->position,
-			std::format("Unexpected token '{}'", m_token->value)
+			fmt::format("Unexpected token '{}'", m_token->value)
 		);
 	}
 
@@ -192,7 +192,7 @@ namespace bea {
 			    !m_token->matchKeyword("struct"))
 				return Result(
 					m_token->position,
-					std::format(
+					fmt::format(
 						"Expected 'class' or 'struct' after 'abstract' but got '{}'",
 						m_token->value
 					)
@@ -227,7 +227,7 @@ namespace bea {
 
 				return Result(
 					m_token->position,
-					std::format(
+					fmt::format(
 						"Expected '>' after generic parameters but got '{}'",
 						m_token->value
 					)
@@ -274,7 +274,7 @@ namespace bea {
 		if (!m_token->matchKeyword("func"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected 'func' but got '{}'",
 					m_token->value
 				)
@@ -305,7 +305,7 @@ namespace bea {
 
 				return Result(
 					m_token->position,
-					std::format(
+					fmt::format(
 						"Expected '>' after generic parameters but got '{}'",
 						m_token->value
 					)
@@ -320,7 +320,7 @@ namespace bea {
 
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '(' after function name but got '{}'",
 					m_token->value
 				)
@@ -348,7 +348,7 @@ namespace bea {
 
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected ')' after function parameters but got '{}'",
 					m_token->value
 				)
@@ -492,7 +492,7 @@ namespace bea {
 		if (!m_token->matchSymbol("{"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '{{' after class declaration but got '{}'",
 					m_token->value
 				)
@@ -537,7 +537,7 @@ namespace bea {
 
 		return Result(
 			m_token->position,
-			std::format("Unexpected token '{}'", m_token->value)
+			fmt::format("Unexpected token '{}'", m_token->value)
 		);
 	}
 
@@ -581,7 +581,7 @@ namespace bea {
 		if (!m_token->matchSymbol("{"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '{{' after impl declaration but got '{}'",
 					m_token->value
 				)
@@ -598,7 +598,7 @@ namespace bea {
 			    !m_token->matchKeyword("static"))
 				return Result(
 					m_token->position,
-					std::format(
+					fmt::format(
 						"Expected 'func' in impl block but got '{}'",
 						m_token->value
 					)
@@ -627,7 +627,7 @@ namespace bea {
 		if (!m_token->matchSymbol(":"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected ':' after name but got '{}'",
 					m_token->value
 				)
@@ -658,7 +658,7 @@ namespace bea {
 		if (!m_token->matchSymbol("{"))
 			return NoneResult(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '{{' but got '{}'",
 					m_token->value
 				)
@@ -787,7 +787,7 @@ namespace bea {
 		if (!m_token->matchSymbol("{"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '{{' after 'which' statement but got '{}'",
 					m_token->value
 				)
@@ -816,7 +816,7 @@ namespace bea {
 		if (!m_token->matchKeyword("case"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected 'case' in 'which' block but got '{}'",
 					m_token->value
 				)
@@ -833,7 +833,7 @@ namespace bea {
 			if (!m_token->matchSymbol("="))
 				return Result(
 					m_token->position,
-					std::format(
+					fmt::format(
 						"Expected '=' after variable name but got '{}'",
 						m_token->value
 					)
@@ -903,7 +903,7 @@ namespace bea {
 		if (!m_token->matchKeyword("in"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected 'in' after variable name but got '{}'",
 					m_token->value
 				)
@@ -1195,7 +1195,7 @@ namespace bea {
 		if (!m_token->matchSymbol(")"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected ')' at end of function call but got '{}'",
 					m_token->value
 				)
@@ -1215,7 +1215,7 @@ namespace bea {
 		if (m_token->type != TokenType::Identifier)
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected member name after '.' but got '{}'",
 					m_token->value
 				)
@@ -1242,7 +1242,7 @@ namespace bea {
 		if (!m_token->matchSymbol("]"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected ']' after index value but got '{}'",
 					m_token->value
 				)
@@ -1424,7 +1424,7 @@ namespace bea {
 
 		return Result(
 			position,
-			std::format(
+			fmt::format(
 				"Unexpected token '{}'",
 				m_token->value
 			)
@@ -1442,7 +1442,7 @@ namespace bea {
 		if (!m_token->matchSymbol("("))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '(' after type but got '{}'",
 					m_token->value
 				)
@@ -1470,7 +1470,7 @@ namespace bea {
 		if (!m_token->matchSymbol(")"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected ')' after arguments but got '{}'",
 					m_token->value
 				)
@@ -1494,7 +1494,7 @@ namespace bea {
 		if (!m_token->matchSymbol("<"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '<' after 'cast' but got '{}'",
 					m_token->value
 				)
@@ -1506,7 +1506,7 @@ namespace bea {
 		if (!m_token->matchSymbol(">"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '>' after cast type but got '{}'",
 					m_token->value
 				)
@@ -1516,7 +1516,7 @@ namespace bea {
 		if (!m_token->matchSymbol("("))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '(' after '>' but got '{}'",
 					m_token->value
 				)
@@ -1528,7 +1528,7 @@ namespace bea {
 		if (!m_token->matchSymbol(")"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected ')' after cast value but got '{}'",
 					m_token->value
 				)
@@ -1567,7 +1567,7 @@ namespace bea {
 		if (!m_token->matchSymbol("]"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected ']' at end of list initializer but got '{}'",
 					m_token->value
 				)
@@ -1594,7 +1594,7 @@ namespace bea {
 		if (!m_token->matchSymbol(")"))
 			return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected ')' after expression but got '{}'",
 					m_token->value
 				)
@@ -1653,7 +1653,7 @@ namespace bea {
 
 			else if (!m_token->matchSymbol(">")) return Result(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected '>' after generic arguments but got '{}'",
 					m_token->value
 				)
@@ -1669,7 +1669,7 @@ namespace bea {
 		if (m_token->type != TokenType::Identifier)
 			return NameResult(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected name but got '{}'",
 					m_token->value
 				)
@@ -1691,7 +1691,7 @@ namespace bea {
 			if (m_token->type != TokenType::Identifier)
 				return NameResult(
 					m_token->position,
-					std::format(
+					fmt::format(
 						"Expected name component but got '{}'",
 						m_token->value
 					)
@@ -1715,7 +1715,7 @@ namespace bea {
 		if (m_token->type != TokenType::Identifier)
 			return FuncParameterResult(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected parameter name but got '{}'",
 					m_token->value
 				)
@@ -1726,7 +1726,7 @@ namespace bea {
 		if (!m_token->matchSymbol(":"))
 			return FuncParameterResult(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected ':' after parameter name but got '{}'",
 					m_token->value
 				)
@@ -1748,7 +1748,7 @@ namespace bea {
 		if (m_token->type != TokenType::Identifier)
 			return GenericParameterResult(
 				m_token->position,
-				std::format(
+				fmt::format(
 					"Expected parameter name but got '{}'",
 					m_token->value
 				)
@@ -1769,7 +1769,7 @@ namespace bea {
 			else
 				return GenericParameterResult(
 					m_token->position,
-					std::format(
+					fmt::format(
 						"Expected parameter type but got '{}'",
 						m_token->value
 					)

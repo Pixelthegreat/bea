@@ -229,7 +229,7 @@ namespace bea {
 			}
 
 			/* Otherwise */
-			else return Result<None>(m_position, std::format(
+			else return Result<None>(m_position, fmt::format(
 				"Unrecongized character '{}'", m_cc
 			));
 		}

@@ -211,7 +211,7 @@ namespace bea {
 		if (!newName.empty())
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Can't redeclare alias '{}'",
 					alias
 				)
@@ -239,7 +239,7 @@ namespace bea {
 				    aliasedTo != name)
 					return Result<None>(
 						node.m_position,
-						std::format(
+						fmt::format(
 							"Can't redeclare alias '{}'",
 							old_name
 						)
@@ -265,7 +265,7 @@ namespace bea {
 			if (result.okay)
 				return Result<None>(
 					node.m_position,
-					std::format(
+					fmt::format(
 						"Can't redeclare '{}'",
 						name
 					)
@@ -301,7 +301,7 @@ namespace bea {
 			    aliasedTo != node.m_name)
 				return Result<None>(
 					node.m_position,
-					std::format(
+					fmt::format(
 						"Can't redeclare alias '{}'",
 						old_name
 					)
@@ -327,7 +327,7 @@ namespace bea {
 
 		/* Create type */
 		Name typeName = {
-			std::format(
+			fmt::format(
 				"::{}::{}",
 				node.m_name,
 				info.overloadID
@@ -447,7 +447,7 @@ namespace bea {
 		if (result.okay)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Can't redeclare '{}'",
 					node.m_name
 				)
@@ -497,7 +497,7 @@ namespace bea {
 		    aliasedTo != node.m_name)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Can't redeclare alias '{}'",
 					old_name
 				)
@@ -509,7 +509,7 @@ namespace bea {
 		if (result.okay)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Can't redeclare type '{}'",
 					node.m_name
 				)

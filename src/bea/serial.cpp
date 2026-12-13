@@ -344,7 +344,7 @@ namespace bea {
 					break;
 				default:
 					return Result<None>(
-						std::format(
+						fmt::format(
 							"Unrecognized operation "
 							"{:02x} ({}:{:08x})",
 							byteOp, m_moduleName,
@@ -505,7 +505,7 @@ namespace bea {
 		/* Create type */
 		Name typeName = name;
 
-		typeName.components[typeName.components.size()-1] = std::format(
+		typeName.components[typeName.components.size()-1] = fmt::format(
 			"::{}::{}",
 			name.components[name.components.size()-1],
 			variable.overloadID

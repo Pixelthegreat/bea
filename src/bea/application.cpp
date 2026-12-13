@@ -54,16 +54,12 @@ namespace bea {
 
 			if (!result.okay) {
 
-				std::cerr << *result.error << std::endl;
-				std::cout <<
-					"\e[1;31mBuild unsuccessful\e[0m" <<
-					std::endl;
+				std::cout << *result.error << std::endl;
+				fmt::println("\e[1;31mBuild unsuccessful\e[0m");
 				result.error = nullptr;
 			}
 			else if (!Project::s_quiet)
-				std::cout <<
-					"\e[1;32mBuild successful\e[0m" <<
-					std::endl;
+				fmt::println("\e[1;32mBuild successful\e[0m");
 		}
 
 		/* Build and run project */
@@ -80,23 +76,19 @@ namespace bea {
 
 			if (!result.okay) {
 
-				std::cerr << *result.error << std::endl;
-				std::cout <<
-					"\e[1;31mBuild unsuccessful\e[0m" <<
-					std::endl;
+				std::cout << *result.error << std::endl;
+				fmt::println("\e[1;31mBuild unsuccessful\e[0m");
 				result.error = nullptr;
 			}
 			else {
 				if (!Project::s_quiet)
-					std::cout <<
-						"\e[1;32mBuild successful\e[0m" <<
-						std::endl;
+					fmt::println("\e[1;32mBuild successful\e[0m");
 				result = project->run();
 			}
 		}
 
 		/* Error */
-		else return Result<None>(std::format(
+		else return Result<None>(fmt::format(
 			"{}: Unrecognized command '{}'",
 			argv[0], s_command
 		));
@@ -121,7 +113,7 @@ namespace bea {
 				if (!std::strcmp(arg, "-T") || !std::strcmp(arg, "--target")) {
 
 					const char *target = argv[++i];
-					if (!target) return Result<None>(std::format(
+					if (!target) return Result<None>(fmt::format(
 						"{}: Expected argument after '{}'",
 						progname, arg
 					));
@@ -130,7 +122,7 @@ namespace bea {
 					else if (!std::strcmp(target, "release"))
 						s_target = Project::Target::Release;
 					else
-						return Result<None>(std::format(
+						return Result<None>(fmt::format(
 							"{}: Unrecognized target '{}'",
 							progname, target
 						));
@@ -150,7 +142,7 @@ namespace bea {
 
 				/* Error */
 				else
-					return Result<None>(std::format(
+					return Result<None>(fmt::format(
 						"{}: Unrecognized option '{}'",
 						progname, arg
 					));
@@ -163,14 +155,14 @@ namespace bea {
 			else if (!std::strcmp(s_projectPath, ".")) s_projectPath = arg;
 
 			/* Otherwise */
-			else return Result<None>(std::format(
+			else return Result<None>(fmt::format(
 				"{}: Unexpected argument '{}'",
 				progname, arg
 			));
 		}
 
 		if (!s_command)
-			return Result<None>(std::format(
+			return Result<None>(fmt::format(
 				"{}: Expected command (See '{} help')",
 				progname, progname
 			));
@@ -180,8 +172,8 @@ namespace bea {
 	/* Print help string */
 	void Application::printHelp(const char *progname) {
 
-		std::cout <<
-			"Usage: " << progname << " <command> ...\n"
+		fmt::println(
+			"Usage: {} <command> ...\n"
 			"\nCommands:\n"
 			"    help                  Show this help message\n"
 			"    init [name]           Initialize project in current directory\n"
@@ -192,6 +184,8 @@ namespace bea {
 			"    -B|--build-all        Build all sources\n"
 			"    -T|--target <target>  Build target (debug or release)\n"
 			"    -v|--verbose          Print verbose command output\n"
-			"    -q|--quiet            Print only error and warning output\n";
+			"    -q|--quiet            Print only error and warning output\n",
+			progname
+		);
 	}
 }

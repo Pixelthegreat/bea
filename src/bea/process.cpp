@@ -43,13 +43,13 @@ namespace bea {
 			(reproc_options){0}
 		);
 		if (code < 0)
-			return Result<int>(std::format(
+			return Result<int>(fmt::format(
 				"Can't run '{}': {}",
 				arguments[0],
 				reproc_strerror(code)
 			));
 		else if (code)
-			return Result<int>(std::format(
+			return Result<int>(fmt::format(
 				"Execution failed (code {})",
 				code
 			));

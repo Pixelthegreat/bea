@@ -1,9 +1,19 @@
 #!/bin/sh
 tests="arrayview io iterator list map"
 
+BEAFLAGS=''
+
+for argument in $*; do
+	case "$argument" in
+		-B|--build-all)
+			BEAFLAGS="$BEAFLAGS -B"
+			;;
+	esac
+done
+
 i=0
 for test in $tests; do
-	bin/bea build "test/$test" -q -T debug
+	bin/bea build "test/$test" -q -T debug $BEAFLAGS
 	error=$?
 	if [ $error -eq 0 ]; then
 		"test/$test/build/debug/$test"

@@ -255,10 +255,9 @@ namespace bea {
 		std::ifstream stream(path, std::ios::binary);
 		if (!stream.is_open())
 			return Result<None>(
-				std::format(
+				fmt::format(
 					"Can't open file '{}': {}",
-					path, std::strerror(errno),
-					name
+					path, std::strerror(errno)
 				)
 			);
 
@@ -378,24 +377,24 @@ namespace bea {
 	/* Initialize aliases */
 	void Context::initAliases() {
 
-		if (!m_sourcePath.ends_with("stdlib/src/array.bea"))
+		if (m_sourcePath.find("stdlib/src/array.bea") == std::string::npos)
 			m_aliases["Array"] = {"std", "array", "Array"};
 
-		if (!m_sourcePath.ends_with("stdlib/src/iterator.bea")) {
+		if (m_sourcePath.find("stdlib/src/iterator.bea") == std::string::npos) {
 
 			m_aliases["Iterable"] = {"std", "iterator", "Iterable"};
 			m_aliases["Iterator"] = {"std", "iterator", "Iterator"};
 		}
-		if (!m_sourcePath.ends_with("stdlib/src/list.bea"))
+		if (m_sourcePath.find("stdlib/src/list.bea") == std::string::npos)
 			m_aliases["List"] = {"std", "list", "List"};
 
-		if (!m_sourcePath.ends_with("stdlib/src/map.bea"))
+		if (m_sourcePath.find("stdlib/src/map.bea") == std::string::npos)
 			m_aliases["Map"] = {"std", "map", "Map"};
 
-		if (!m_sourcePath.ends_with("stdlib/src/none.bea"))
+		if (m_sourcePath.find("stdlib/src/none.bea") == std::string::npos)
 			m_aliases["None"] = {"std", "none", "None"};
 
-		if (!m_sourcePath.ends_with("stdlib/src/operator.bea")) {
+		if (m_sourcePath.find("stdlib/src/operator.bea") == std::string::npos) {
 
 			m_aliases["Add"] = {"std", "operator", "Add"};
 			m_aliases["Subtract"] = {"std", "operator", "Subtract"};
@@ -413,22 +412,22 @@ namespace bea {
 			m_aliases["True"] = {"std", "operator", "True"};
 			m_aliases["Index"] = {"std", "operator", "Index"};
 		}
-		if (!m_sourcePath.ends_with("stdlib/src/pair.bea"))
+		if (m_sourcePath.find("stdlib/src/pair.bea") == std::string::npos)
 			m_aliases["Pair"] = {"std", "pair", "Pair"};
 
-		if (!m_sourcePath.ends_with("stdlib/src/range.bea"))
+		if (m_sourcePath.find("stdlib/src/range.bea") == std::string::npos)
 			m_aliases["Range"] = {"std", "range", "Range"};
 
-		if (!m_sourcePath.ends_with("stdlib/src/result.bea")) {
+		if (m_sourcePath.find("stdlib/src/result.bea") == std::string::npos) {
 
 			m_aliases["Error"] = {"std", "result", "Error"};
 			m_aliases["Result"] = {"std", "result", "Result"};
 		}
 
-		if (!m_sourcePath.ends_with("stdlib/src/set.bea"))
+		if (m_sourcePath.find("stdlib/src/set.bea") == std::string::npos)
 			m_aliases["Set"] = {"std", "set", "Set"};
 
-		if (!m_sourcePath.ends_with("stdlib/src/string.bea"))
+		if (m_sourcePath.find("stdlib/src/string.bea") == std::string::npos)
 			m_aliases["String"] = {"std", "string", "String"};
 	}
 

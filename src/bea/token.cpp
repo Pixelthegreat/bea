@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
+#include <iostream>
 #include <bea/core.hpp>
 #include <bea/token.hpp>
 
@@ -11,18 +12,17 @@ namespace bea {
 	/* Output type to stream */
 	std::ostream& operator<<(std::ostream& stream, TokenType type) {
 		switch (type) {
-			using enum TokenType;
-			case Integer: return stream << "Integer";
-			case Float: return stream << "Float";
-			case String: return stream << "String";
-			case Character: return stream << "Character";
-			case Symbol: return stream << "Symbol";
-			case Identifier: return stream << "Identifier";
-			case Keyword: return stream << "Keyword";
-			case Attribute: return stream << "Attribute";
-			case Comment: return stream << "Comment";
-			case EndLine: return stream << "EndLine";
-			case EndFile: return stream << "EndFile";
+			case TokenType::Integer: return stream << "Integer";
+			case TokenType::Float: return stream << "Float";
+			case TokenType::String: return stream << "String";
+			case TokenType::Character: return stream << "Character";
+			case TokenType::Symbol: return stream << "Symbol";
+			case TokenType::Identifier: return stream << "Identifier";
+			case TokenType::Keyword: return stream << "Keyword";
+			case TokenType::Attribute: return stream << "Attribute";
+			case TokenType::Comment: return stream << "Comment";
+			case TokenType::EndLine: return stream << "EndLine";
+			case TokenType::EndFile: return stream << "EndFile";
 		}
 		return stream;
 	}

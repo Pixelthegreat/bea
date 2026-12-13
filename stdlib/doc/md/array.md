@@ -40,7 +40,7 @@ _Returns:_
 
 #### `std::array::Array::getSize` \(0\)
 ```bea
-func getSize() -> Int
+static func getSize() -> Int
 ```
 Brief: Get the array size
 

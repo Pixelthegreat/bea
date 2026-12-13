@@ -1620,17 +1620,16 @@ namespace bea {
 	const char *Compiler::baseType(BaseType type) {
 
 		switch (type) {
-			using enum BaseType;
-			case U8: return "u8";
-			case I8: return "i8";
-			case U16: return "u16";
-			case I16: return "i16";
-			case U32: return "u32";
-			case I32: return "i32";
-			case U64: return "u64";
-			case I64: return "i64";
-			case F32: return "f32";
-			case F64: return "f64";
+			case BaseType::U8: return "u8";
+			case BaseType::I8: return "i8";
+			case BaseType::U16: return "u16";
+			case BaseType::I16: return "i16";
+			case BaseType::U32: return "u32";
+			case BaseType::I32: return "i32";
+			case BaseType::U64: return "u64";
+			case BaseType::I64: return "i64";
+			case BaseType::F32: return "f32";
+			case BaseType::F64: return "f64";
 		}
 		return "ptr";
 	}

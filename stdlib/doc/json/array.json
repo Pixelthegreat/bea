@@ -27,7 +27,7 @@
 					}
 				},
 				"getSize#0": {
-					"signature": "func getSize() -> Int",
+					"signature": "static func getSize() -> Int",
 					"briefDescription": "Get the array size",
 					"description": "",
 					"genericParameters": {

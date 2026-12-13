@@ -191,7 +191,7 @@ namespace bea {
 		}
 		return Result<None>(
 			node.m_position,
-			std::format(
+			fmt::format(
 				"Invalid operation (Type {} doesn't "
 				"implement {} interface)",
 				*node.m_node->m_atom.type,
@@ -254,7 +254,7 @@ namespace bea {
 		if (!node.m_atom.typeEquality)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Mismatched types ({} and {})",
 					*node.m_leftNode->m_atom.type,
 					*node.m_rightNode->m_atom.type
@@ -323,7 +323,7 @@ namespace bea {
 		}
 		return Result<None>(
 			node.m_position,
-			std::format(
+			fmt::format(
 				"Invalid operation (Type {} doesn't "
 				"implement {} interface)",
 				*node.m_atom.type,
@@ -347,7 +347,7 @@ namespace bea {
 		    node.m_operation != "and")
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Mismatched types ({} and {})",
 					*node.m_leftNode->m_atom.type,
 					*node.m_rightNode->m_atom.type
@@ -388,7 +388,7 @@ namespace bea {
 			}
 			return Result<None>(
 				node.m_leftNode->m_position,
-				std::format(
+				fmt::format(
 					"Type {} doesn't implement std::operator::True",
 					*node.m_leftNode->m_atom.type
 				)
@@ -417,7 +417,7 @@ checkRightType:
 			}
 			return Result<None>(
 				node.m_rightNode->m_position,
-				std::format(
+				fmt::format(
 					"Type {} doesn't implement std::operator::True",
 					*node.m_rightNode->m_atom.type
 				)
@@ -512,7 +512,7 @@ checkRightType:
 		}
 		return Result<None>(
 			node.m_position,
-			std::format(
+			fmt::format(
 				"Invalid operation (Type {} doesn't "
 				"implement {} interface)",
 				*node.m_atom.type,
@@ -564,7 +564,7 @@ checkRightType:
 		if (type->base != BaseType::Object)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Can't construct type {}",
 					*node.m_atom.type
 				)
@@ -658,7 +658,7 @@ checkRightType:
 			 other->base != BaseType::Object)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Can't cast type {} to {}",
 					*node.m_valueNode->m_atom.type,
 					*node.m_atom.type
@@ -706,7 +706,7 @@ checkRightType:
 			if (!node.m_atom.argumentTypeEqualities[0])
 				return Result<None>(
 					item->m_position,
-					std::format(
+					fmt::format(
 						"Mismatched list item types ({} and {})",
 						typeID,
 						*item->m_atom.type
@@ -773,7 +773,7 @@ checkRightType:
 			if (!type || type->base != BaseType::Object)
 				return Result<None>(
 					memberNode->m_position,
-					std::format(
+					fmt::format(
 						"Type {} must be object to "
 						"access named member",
 						*memberNode->m_node->m_atom.type
@@ -864,7 +864,7 @@ checkRightType:
 		if (!type || type->base != BaseType::Object)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Type {} must be object to "
 					"access named member",
 					*node.m_node->m_atom.type
@@ -900,7 +900,7 @@ checkRightType:
 		if (!variable)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Undefined member '{}' of type {}",
 					node.m_name,
 					*node.m_node->m_atom.type
@@ -910,7 +910,7 @@ checkRightType:
 			 variable->type->type->base == BaseType::Function)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Can't directly accessed bound "
 					"member '{}' of type {}",
 					node.m_name,
@@ -956,7 +956,7 @@ checkRightType:
 		if (!type || type->base != BaseType::Object)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Type {} must be object to "
 					"access indexed member",
 					*node.m_node->m_atom.type
@@ -989,7 +989,7 @@ checkRightType:
 		if (!node.m_atom.operationImpl)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Invalid operation (Type {} doesn't "
 					"implement std::operator::Index<{}> interface)",
 					*node.m_node->m_atom.type,
@@ -1039,7 +1039,7 @@ checkRightType:
 
 			return Result<None>(
 				pair[0]->m_position,
-				std::format(
+				fmt::format(
 					"Invalid operation (Type {} doesn't "
 					"implement std::operator::True interface)",
 					*pair[0]->m_atom.type
@@ -1087,7 +1087,7 @@ checkRightType:
 		}
 		if (!typeID) return Result<None>(
 			node.m_position,
-			std::format(
+			fmt::format(
 				"Invalid operation (Type {} doesn't "
 				"implement std::iterator::Iterable<T> interface)",
 				*node.m_iterableNode->m_atom.type
@@ -1145,7 +1145,7 @@ checkRightType:
 		}
 		return Result<None>(
 			node.m_position,
-			std::format(
+			fmt::format(
 				"Invalid operation (Type {} doesn't "
 				"implement std::operator::True interface)",
 				*node.m_conditionNode->m_atom.type
@@ -1164,7 +1164,7 @@ checkRightType:
 		if (!node.m_atom.typeEquality)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Mismatched return types ({} and {})",
 					*m_returnType,
 					*node.m_node->m_atom.type
@@ -1258,7 +1258,7 @@ checkRightType:
 			if (!node.m_atom.typeEquality)
 				return Result<None>(
 					node.m_position,
-					std::format(
+					fmt::format(
 						"Mismatched assignment types ({} and {})",
 						*node.m_atom.type,
 						*node.m_valueNode->m_atom.type
@@ -1366,7 +1366,7 @@ checkRightType:
 		if (!node.m_atom.typeEquality)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Mismatched return types ({} and {})",
 					*m_returnType,
 					*node.m_bodyNode->m_atom.type
@@ -1401,7 +1401,7 @@ checkRightType:
 		    !type->object.flagAbstract)
 			return Result<None>(
 				node.m_position,
-				std::format(
+				fmt::format(
 					"Can't implement type {}",
 					*node.m_typeNode->m_atom.type
 				)
@@ -1448,7 +1448,7 @@ checkRightType:
 					if (compare.second.flagImplemented)
 						return Result<None>(
 							node.m_position,
-							std::format(
+							fmt::format(
 								"Can't implement abstract "
 								"function {}::{} twice",
 								*compare.second.type,
@@ -1520,7 +1520,7 @@ checkRightType:
 
 						if (a != b) return Result<None>(
 							node.m_position,
-							std::format(
+							fmt::format(
 								"Parameter names for "
 								"implementation do not "
 								"match ('{}' and '{}')",
@@ -1572,7 +1572,7 @@ checkRightType:
 			if (!pair.second.flagImplemented)
 				return Result<None>(
 					node.m_position,
-					std::format(
+					fmt::format(
 						"Abstract function {}::{} "
 						"not implemented",
 						*node.m_typeNode->m_atom.type,
@@ -1756,7 +1756,7 @@ checkRightType:
 			if (generic.type != parameter.type)
 				return Result<None>(
 					position,
-					std::format(
+					fmt::format(
 						"Mismatched generic argument types "
 						"({} and {})",
 						generic.type == GenericType::Int?

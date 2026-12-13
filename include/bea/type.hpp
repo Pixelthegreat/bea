@@ -5,7 +5,6 @@
  */
 #pragma once
 
-#include <format>
 #include <sstream>
 #include <bea/core.hpp>
 #include <bea/container.hpp>
@@ -80,6 +79,7 @@ namespace bea {
 	std::ostream& operator<<(std::ostream& stream, const Name& name);
 
 	bool operator==(const Name& a, const Name& b);
+	bool operator!=(const Name& a, const Name& b);
 	bool operator==(const Name& a, const char *b);
 	bool operator==(const Name& a, const std::string& b);
 
@@ -126,22 +126,10 @@ struct std::hash<bea::Name> {
  * Name format
  */
 template<>
-struct std::formatter<bea::Name, char> {
+struct fmt::formatter<bea::Name, char> : fmt::formatter<std::string> {
 
-	template<class ParseContext>
-	constexpr ParseContext::iterator parse(ParseContext& context) {
+	auto format(const bea::Name& name, format_context& context) const {
 
-		auto it = context.begin();
-		for (; it != context.end() && *it != '}'; it++);
-
-		return it;
-	}
-
-	template<class FormatContext>
-	FormatContext::iterator format(
-		const bea::Name& name,
-		FormatContext& context
-	) const {
 		std::ostringstream stream;
 
 		std::size_t index = 0;
@@ -150,11 +138,7 @@ struct std::formatter<bea::Name, char> {
 			if (index++) stream << "::";
 			stream << component;
 		}
-
-		return std::ranges::copy(
-			std::move(stream).str(),
-			context.out()
-		).out;
+		return fmt::format_to(context.out(), "{}", stream.str());
 	}
 };
 
@@ -348,28 +332,13 @@ namespace bea {
  * Type identifier format
  */
 template<>
-struct std::formatter<bea::TypeID, char> {
+struct fmt::formatter<bea::TypeID, char> : fmt::formatter<std::string> {
 
-	template<class ParseContext>
-	constexpr ParseContext::iterator parse(ParseContext& context) {
+	auto format(const bea::TypeID& typeID, format_context& context) const {
 
-		auto it = context.begin();
-		for (; it != context.end() && *it != '}'; it++);
-
-		return it;
-	}
-
-	template<class FormatContext>
-	FormatContext::iterator format(
-		const bea::TypeID& typeID,
-		FormatContext& context
-	) const {
 		std::ostringstream stream;
 		stream << typeID;
 
-		return std::ranges::copy(
-			std::move(stream).str(),
-			context.out()
-		).out;
+		return fmt::format_to(context.out(), "{}", stream.str());
 	}
 };

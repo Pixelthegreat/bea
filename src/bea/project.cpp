@@ -85,7 +85,7 @@ namespace bea {
 
 			if (!url.empty()) BEA_OK(Project *, project.fetch());
 
-			else return Result<Project *>(std::format(
+			else return Result<Project *>(fmt::format(
 				"Invalid project path '{}'", path
 			));
 		}
@@ -125,17 +125,17 @@ namespace bea {
 		}
 
 		/* Check for path conflicts */
-		std::string projectTomlPath = std::format(
+		std::string projectTomlPath = fmt::format(
 			"{}/project.toml", path
 		);
-		std::string srcPath = std::format(
+		std::string srcPath = fmt::format(
 			"{}/src", path
 		);
-		std::string srcMainBeaPath = std::format(
+		std::string srcMainBeaPath = fmt::format(
 			"{}/src/main.bea", path
 		);
 		if (std::filesystem::exists(projectTomlPath))
-			return Result<None>(std::format(
+			return Result<None>(fmt::format(
 				"File '{}' already exists",
 				projectTomlPath
 			));
@@ -145,7 +145,7 @@ namespace bea {
 
 		std::ofstream stream(projectTomlPath, std::ios::binary);
 		if (!stream.is_open())
-			return Result<None>(std::format(
+			return Result<None>(fmt::format(
 				"Can't open file '{}': {}",
 				projectTomlPath,
 				std::strerror(errno)
@@ -157,7 +157,7 @@ namespace bea {
 
 		stream = std::ofstream(srcMainBeaPath, std::ios::binary);
 		if (!stream.is_open())
-			return Result<None>(std::format(
+			return Result<None>(fmt::format(
 				"Can't open file '{}': {}",
 				srcMainBeaPath,
 				std::strerror(errno)
@@ -171,14 +171,14 @@ namespace bea {
 		stream.close();
 
 		/* Output message */
-		std::cout <<
-			"\e[1;32mCreated executable project '" << name << "'\e[0m\n\n"
+		fmt::println(
+			"\e[1;32mCreated executable project '{}'\e[0m\n\n"
 			"  You can change the name in 'project.toml'. You can\n"
 			"  also change the 'type' field to 'lib' to turn it into\n"
 			"  a library project.\n\n"
-			"  See the documentation for more configuration info!" <<
-			std::endl;
-
+			"  See the documentation for more configuration info!",
+			name
+		);
 		return Result<None>();
 	}
 
@@ -196,11 +196,10 @@ namespace bea {
 		if (!m_rebuild) return Result<None>();
 		m_rebuild = false;
 
-		if (!s_quiet)
-			std::cout <<
-				"Building " << m_name <<
-				" (" << targetToString(m_target) <<
-				")...\n" << std::endl;
+		if (!s_quiet) fmt::println(
+			"Building {} ({})...\n",
+			m_name, targetToString(m_target)
+		);
 
 		std::size_t stages = 2;
 
@@ -217,7 +216,7 @@ namespace bea {
 			/* Compile C file */
 			else if (source->kind == SourceKind::C) {
 
-				std::string objPath = std::format(
+				std::string objPath = fmt::format(
 					"{}/output.o",
 					source->outputPath
 				);
@@ -234,7 +233,7 @@ namespace bea {
 					s_verbose
 				));
 				if (s_verbose && !s_quiet)
-					std::cout << std::endl;
+					fmt::println("");
 			}
 		}
 
@@ -261,7 +260,7 @@ namespace bea {
 			prefix = "lib";
 			extension = ".a";
 		}
-		std::string buildOutput = std::format(
+		std::string buildOutput = fmt::format(
 			"{}/build/{}/{}{}{}",
 			m_path,
 			targetToString(m_target),
@@ -277,7 +276,7 @@ namespace bea {
 
 		/* Add objects to list */
 		for (std::unique_ptr<Source>& source: m_sources)
-			inputs.emplace_back(std::format(
+			inputs.emplace_back(fmt::format(
 				"{}/output.o",
 				source->outputPath
 			));
@@ -290,7 +289,7 @@ namespace bea {
 				if (project.get() == this ||
 				    project->m_type != Type::Library)
 					continue;
-				inputs.emplace_back(std::format(
+				inputs.emplace_back(fmt::format(
 					"{}/build/{}/lib{}.a",
 					project->m_path,
 					targetToString(project->m_target),
@@ -300,21 +299,21 @@ namespace bea {
 		}
 
 		/* Generate initialization table */
-		std::string initQbePath = std::format(
+		std::string initQbePath = fmt::format(
 			"{}/build/{}/cache/inittab.qbe",
 			m_path, targetToString(m_target)
 		);
-		std::string initAsmPath = std::format(
+		std::string initAsmPath = fmt::format(
 			"{}/build/{}/cache/inittab.s",
 			m_path, targetToString(m_target)
 		);
-		std::string initObjPath = std::format(
+		std::string initObjPath = fmt::format(
 			"{}/build/{}/cache/inittab.o",
 			m_path, targetToString(m_target)
 		);
 		std::ofstream initQbeStream(initQbePath, std::ios::binary);
 		if (!initQbeStream.is_open())
-			return Result<None>(std::format(
+			return Result<None>(fmt::format(
 				"Can't open file '{}': {}",
 				initQbePath,
 				std::strerror(errno)
@@ -375,7 +374,7 @@ namespace bea {
 		initQbeStream.close();
 
 		const char *beaPath = getenv("BEA_PATH");
-		std::string qbePath = std::format(
+		std::string qbePath = fmt::format(
 			"{}/vendor/bin/qbe", beaPath
 		);
 
@@ -436,19 +435,18 @@ namespace bea {
 	Result<None> Project::run() {
 
 		if (m_type != Type::Executable)
-			return Result<None>(std::format(
+			return Result<None>(fmt::format(
 				"Can't run '{}': Not an executable",
 				m_name
 			));
 
-		if (!s_quiet)
-			std::cout <<
-				"Running " << m_name <<
-				" (" << targetToString(m_target) <<
-				")..." << std::endl;
+		if (!s_quiet) fmt::println(
+			"Running {} ({})...",
+			m_name, targetToString(m_target)
+		);
 
 		/* Run process */
-		std::string path = std::format(
+		std::string path = fmt::format(
 			"{}/build/{}/{}",
 			m_path, targetToString(m_target),
 			m_name
@@ -463,7 +461,7 @@ namespace bea {
 	/* Turn project relative path to global path */
 	std::string Project::localPath(const std::string& path) {
 
-		return std::format("{}/{}", m_path, path);
+		return fmt::format("{}/{}", m_path, path);
 	}
 
 	/* Substiute configuration parameters */
@@ -518,36 +516,35 @@ namespace bea {
 		if (position > width) position = width;
 		if (percentage > 100) percentage = 100;
 
-		std::cout << "\e[A\r\e[0K[\e[7m";
-
+		fmt::print("\e[A\r\e[0K[\e[7m");
 		for (std::size_t i = 0; i < position; i++) {
 
 			if (i-1 < text.length()) {
 
 				if (i >= width - 4 && i < width - 1)
-					std::cout << '.';
+					fmt::print(".");
 				else if (i >= width - 1)
-					std::cout << ' ';
+					fmt::print(" ");
 				else if (i >= 1)
-					std::cout << text[i-1];
+					fmt::print("{}", text[i-1]);
 			}
-			else std::cout << ' ';
+			else fmt::print(" ");
 		}
-		std::cout << "\e[0m";
+		fmt::print("\e[0m");
 		for (std::size_t i = position; i < width; i++) {
 
 			if (i-1 < text.length()) {
 
 				if (i >= width - 4 && i < width - 1)
-					std::cout << '.';
+					fmt::print(".");
 				else if (i >= width - 1)
-					std::cout << ' ';
+					fmt::print(" ");
 				else if (i >= 1)
-					std::cout << text[i-1];
+					fmt::print("{}", text[i-1]);
 			}
-			else std::cout << ' ';
+			else fmt::print(" ");
 		}
-		std::cout << "] " << percentage << "%" << std::endl;
+		fmt::println("] {}%", percentage);
 	}
 
 	/* Load project configuration */
@@ -582,7 +579,7 @@ namespace bea {
 		if (genDocs.type == TOML_BOOLEAN && genDocs.u.boolean)
 			m_options.genDocs = m_path + "/doc/json";
 		else if (genDocs.type == TOML_STRING)
-			m_options.genDocs = std::format("{}/{}", m_path, genDocs.u.str.ptr);
+			m_options.genDocs = fmt::format("{}/{}", m_path, genDocs.u.str.ptr);
 
 		/* Parse type */
 		if (type.type == TOML_STRING) {
@@ -591,7 +588,7 @@ namespace bea {
 			else if (!strcmp(type.u.str.ptr, "lib"))
 				m_type = Type::Library;
 			else
-				return Result<None>(std::format(
+				return Result<None>(fmt::format(
 					"Unknown project type '{}'",
 					type.u.str.ptr
 				));
@@ -631,7 +628,7 @@ namespace bea {
 			);
 		if (!m_options.noStdlib) {
 
-			std::string path = std::format(
+			std::string path = fmt::format(
 				"{}/stdlib", beaPath
 			);
 			Project *stdlibProject = nullptr;
@@ -676,7 +673,7 @@ namespace bea {
 					if (url.type != TOML_STRING &&
 					    path.type != TOML_STRING)
 						return Result<None>(
-							std::format(
+							fmt::format(
 								"Dependency '{}' must have "
 								"url or local path",
 								csName
@@ -694,10 +691,10 @@ namespace bea {
 				if (!result.okay) {
 
 					std::string path;
-					if (csPath) path = std::format(
+					if (csPath) path = fmt::format(
 						"{}/{}", m_path, csPath
 					);
-					else path = std::format(
+					else path = fmt::format(
 						"{}/build/vendor/{}",
 						s_globalPath, name
 					);
@@ -721,11 +718,9 @@ namespace bea {
 	/* Fetch project */
 	Result<None> Project::fetch() {
 
-		if (!s_quiet)
-			std::cout <<
-				"Fetching '" << m_url <<
-				"'..." << std::endl;
-
+		if (!s_quiet) fmt::println(
+			"Fetching '{}'...", m_url
+		);
 		const char *argv[] = {
 			"git", "clone",
 			m_url.c_str(),
@@ -755,7 +750,7 @@ namespace bea {
 			/* Search another directory */
 			if (entry.is_directory()) {
 
-				BEA_OK(None, locateSources(std::format(
+				BEA_OK(None, locateSources(fmt::format(
 					"{}/{}", path,
 					entryPath.filename().string()
 				)));
@@ -772,7 +767,7 @@ namespace bea {
 				continue;
 
 			/* Source file */
-			std::string shortPath = std::format(
+			std::string shortPath = fmt::format(
 				"{}/{}", path, entryPath.filename().string()
 			);
 			Name moduleName = {
@@ -786,7 +781,7 @@ namespace bea {
 
 			/* Determine paths */
 			std::string entryPathString = entryPath.string();
-			std::string outputPath = std::format(
+			std::string outputPath = fmt::format(
 				"{}/build/{}/cache/{}",
 				m_path, targetToString(m_target),
 				hash.toString()
@@ -796,7 +791,7 @@ namespace bea {
 			/* Determine if source should be recompiled */
 			bool recompile = false;
 
-			std::string objPath = std::format(
+			std::string objPath = fmt::format(
 				"{}/output.o", outputPath
 			);
 			if (s_buildAll)
@@ -805,7 +800,7 @@ namespace bea {
 				recompile = true;
 			else {
 				/* Open dependency list */
-				std::ifstream depStream(std::format(
+				std::ifstream depStream(fmt::format(
 					"{}/dep.list", outputPath
 				), std::ios::binary);
 
@@ -866,7 +861,7 @@ namespace bea {
 		/* Parse source */
 		std::ifstream stream(source.path, std::ios::binary);
 		if (!stream.is_open())
-			return Result<None>(std::format(
+			return Result<None>(fmt::format(
 				"Can't open file '{}': {}",
 				source.path, std::strerror(errno)
 			));
@@ -886,12 +881,12 @@ namespace bea {
 		BEA_OK(None, postParseSimplifier.visit(*source.node));
 
 		/* Global resolver analysis */
-		std::string grPath = std::format(
+		std::string grPath = fmt::format(
 			"{}/grdata.bin", source.outputPath
 		);
 		std::ofstream grStream(grPath, std::ios::binary);
 		if (!grStream.is_open())
-			return Result<None>(std::format(
+			return Result<None>(fmt::format(
 				"Can't open file '{}': {}",
 				grPath, std::strerror(errno)
 			));
@@ -917,12 +912,12 @@ namespace bea {
 			return Result<None>();
 
 		/* Resolve dependencies */
-		std::string depPath = std::format(
+		std::string depPath = fmt::format(
 			"{}/dep.list", source.outputPath
 		);
 		std::ofstream depStream(depPath, std::ios::binary);
 		if (!depStream.is_open())
-			return Result<None>(std::format(
+			return Result<None>(fmt::format(
 				"Can't open file '{}': {}",
 				depPath, std::strerror(errno)
 			));
@@ -942,7 +937,7 @@ namespace bea {
 				continue;
 			return Result<None>(
 				reference.position,
-				std::format(
+				fmt::format(
 					"Unresolved reference '{}'",
 					reference.name
 				)
@@ -993,7 +988,7 @@ namespace bea {
 			std::ofstream docStream(jsonPath);
 			if (!docStream.is_open())
 				return Result<None>(
-					std::format(
+					fmt::format(
 						"Can't open file '{}': {}",
 						jsonPath, std::strerror(errno)
 					)
@@ -1015,13 +1010,13 @@ namespace bea {
 		BEA_OK(None, constantFolder.visit(*source.node));
 
 		/* Compile to slkwvr */
-		std::string swPath = std::format(
+		std::string swPath = fmt::format(
 			"{}/output.sw", source.outputPath
 		);
 		std::ofstream swStream(swPath);
 		if (!swStream.is_open())
 			return Result<None>(
-				std::format(
+				fmt::format(
 					"Can't open file '{}': {}",
 					swPath, std::strerror(errno)
 				)
@@ -1037,15 +1032,15 @@ namespace bea {
 		/* Slkwvr to QBE */
 		const char *beaPath = std::getenv("BEA_PATH");
 
-		std::string swBinPath = std::format(
+		std::string swBinPath = fmt::format(
 			"{}/vendor/bin/slkwvr",
 			beaPath
 		);
-		std::string qbeBinPath = std::format(
+		std::string qbeBinPath = fmt::format(
 			"{}/vendor/bin/qbe",
 			beaPath
 		);
-		std::string qbePath = std::format(
+		std::string qbePath = fmt::format(
 			"{}/output.qbe",
 			source.outputPath
 		);
@@ -1056,7 +1051,7 @@ namespace bea {
 		}, s_verbose && !s_quiet));
 
 		/* QBE to assembly */
-		std::string asmPath = std::format(
+		std::string asmPath = fmt::format(
 			"{}/output.s",
 			source.outputPath
 		);
@@ -1068,7 +1063,7 @@ namespace bea {
 		}, s_verbose && !s_quiet));
 
 		/* Assembly to object */
-		std::string objPath = std::format(
+		std::string objPath = fmt::format(
 			"{}/output.o",
 			source.outputPath
 		);
@@ -1084,7 +1079,7 @@ namespace bea {
 			std::move(asmArguments),
 			s_verbose && !s_quiet
 		));
-		if (s_verbose && !s_quiet) std::cout << std::endl;
+		if (s_verbose && !s_quiet) fmt::println("");
 
 		return Result<None>();
 	}
@@ -1105,7 +1100,7 @@ namespace bea {
 			if (reference.name.components.size() <= 1)
 				return Result<None>(
 					reference.position,
-					std::format(
+					fmt::format(
 						"Unresolved reference '{}'",
 						reference.name
 					)
@@ -1201,7 +1196,7 @@ namespace bea {
 
 				shortPathStream << "/" << component;
 
-				outputPath = std::format(
+				outputPath = fmt::format(
 					"{}/build/{}/cache/{}",
 					project->m_path,
 					targetToString(project->m_target),
@@ -1219,7 +1214,7 @@ namespace bea {
 		if (!dependency)
 			return Result<SourceDependency *>(
 				position,
-				std::format(
+				fmt::format(
 					"Unresolved reference '{}'",
 					name
 				)

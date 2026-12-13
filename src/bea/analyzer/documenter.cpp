@@ -55,7 +55,7 @@ namespace bea {
 			else
 				return Result<None>(
 					m_position,
-					std::format(
+					fmt::format(
 						"Unrecognized documentation "
 						"directive '@{}'",
 						command
@@ -142,7 +142,7 @@ namespace bea {
 		std::string name = m_sstream.str();
 		if (name.empty()) return Result<None>(
 			m_position,
-			std::format(
+			fmt::format(
 				"Expected parameter name after '@{}param'",
 				isGeneric? "g": ""
 			)
@@ -308,7 +308,7 @@ namespace bea {
 
 			startTable(name);
 
-			std::string type = std::format("{}", *node.m_typeNode->m_atom.type);
+			std::string type = fmt::format("{}", *node.m_typeNode->m_atom.type);
 			writeTableEntry("type", type);
 			writeTableEntry("briefDescription", parser.m_briefDescription);
 			writeTableEntry("description", parser.m_description);
@@ -331,7 +331,7 @@ namespace bea {
 		BEA_OK(None, parser.parse());
 
 		/* Create table for function */
-		std::string name = std::format(
+		std::string name = fmt::format(
 			"{}#{}", node.m_name,
 			node.m_atom.overloadID
 		);
@@ -438,7 +438,7 @@ namespace bea {
 
 		startTable(node.m_name);
 
-		std::string type = std::format("{}", *node.m_typeNode->m_atom.type);
+		std::string type = fmt::format("{}", *node.m_typeNode->m_atom.type);
 		writeTableEntry("type", type);
 		writeTableEntry("briefDescription", parser.m_briefDescription);
 		writeTableEntry("description", parser.m_description);
@@ -450,7 +450,7 @@ namespace bea {
 	/* Visit "impl" statement */
 	Result<None> Documenter::visitImplStatement(ImplStatementNode& node) {
 
-		std::string type = std::format("{}", *node.m_typeNode->m_atom.type);
+		std::string type = fmt::format("{}", *node.m_typeNode->m_atom.type);
 		writeListEntry(type);
 
 		return Result<None>();

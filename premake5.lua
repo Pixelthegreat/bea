@@ -9,15 +9,17 @@ newoption {
 
 -- Global configurations --
 language 'C++'
-cppdialect 'C++20'
+cppdialect 'C++17'
 includedirs {
 	'include',
 	'vendor/tomlc17/src',
 	'vendor/reproc/reproc/include',
+	'vendor/fmt/include',
 }
 libdirs {
 	'vendor/tomlc17/src',
 	'vendor/reproc/build/reproc/lib',
+	'vendor/fmt/build',
 }
 objdir 'obj'
 
@@ -36,5 +38,5 @@ filter 'options:enable-asan'
 project 'bea'
 	kind 'ConsoleApp'
 	files {'src/bea/**.cpp', 'include/bea/**.hpp'}
-	links {'tomlc17:static', 'reproc:static'}
+	links {'tomlc17:static', 'reproc:static', 'fmt:static'}
 	targetdir 'bin'

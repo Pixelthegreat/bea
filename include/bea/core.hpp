@@ -19,6 +19,10 @@
 #include <vector>
 #include <list>
 #include <utility>
+#include <algorithm>
+#include <fmt/core.h>
+#include <fmt/format.h>
+#include <fmt/ranges.h>
 
 namespace bea {
 

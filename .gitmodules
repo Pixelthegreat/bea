@@ -10,3 +10,6 @@
 [submodule "vendor/slkwvr"]
 	path = vendor/slkwvr
 	url = https://github.com/Pixelthegreat/slkwvr
+[submodule "vendor/fmt"]
+	path = vendor/fmt
+	url = https://github.com/fmtlib/fmt
